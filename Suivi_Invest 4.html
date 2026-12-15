@@ -1,0 +1,1762 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Suivi Invest</title>
+<style>
+:root{--bg:#0a1628;--bg2:#101f38;--bg3:#16294a;--gold:#d4af37;--tx:#e6ebf2;--mu:#8fa1b8;--bd:#2a3a55;--pos:#6fcf97;--neg:#ef7b7b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+header{display:flex;align-items:center;gap:14px;padding:10px 20px;background:linear-gradient(90deg,#07101f,var(--bg2));border-bottom:1px solid var(--gold)}
+header svg{flex:none}
+header h1{margin:0;font:600 20px Georgia,serif;color:var(--gold);letter-spacing:.5px}
+header small{display:block;color:var(--mu);letter-spacing:3px;font-size:10px;text-transform:uppercase}
+#tabs{display:flex;gap:4px;flex-wrap:wrap;padding:8px 20px 0;background:var(--bg2);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:20}
+.tab{background:none;border:1px solid transparent;border-bottom:none;color:var(--mu);padding:8px 14px;border-radius:8px 8px 0 0;cursor:pointer;font-size:14px}
+.tab:hover{color:var(--tx)} .tab.on{background:var(--bg);color:var(--gold);border-color:var(--bd);font-weight:600}
+main{padding:16px 20px 60px;max-width:1800px;margin:auto}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:var(--bg2);border:1px solid var(--bd);border-left:3px solid var(--gold);border-radius:8px;padding:10px 12px}
+.kl{color:var(--mu);font-size:12px}.kv{font-size:20px;font-weight:600;margin-top:2px}.ks{color:var(--mu);font-size:11px;margin-top:2px}
+.pos{color:var(--pos)}.neg{color:var(--neg)}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:10px 0}
+.bar label{display:flex;gap:6px;align-items:center;color:var(--mu)}
+input,select{background:var(--bg3);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:5px 8px;font:inherit}
+input.sm{width:70px} input.px{width:110px} input.bad{border-color:var(--neg)}
+.btn{background:var(--gold);color:#101010;border:none;border-radius:6px;padding:7px 14px;font-weight:600;cursor:pointer;display:inline-block}
+.btn:hover{filter:brightness(1.1)} .btn.danger{background:#8b2f2f;color:#fff}
+.x{background:none;border:none;color:var(--neg);cursor:pointer;font-size:14px}
+.card{background:var(--bg2);border:1px solid var(--bd);border-radius:10px;padding:12px 16px;margin:10px 0}
+.card h3,h3{margin:4px 0 8px;color:var(--gold);font-weight:600;font-size:15px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:12px}
+.grid2 label{display:block;margin:6px 0;color:var(--mu)} .grid2 label input{display:block;width:100%;margin-top:3px}
+.form{display:flex;flex-wrap:wrap;gap:8px}
+.tw{overflow:auto;border:1px solid var(--bd);border-radius:8px;background:var(--bg2)} .tw.tall{max-height:68vh}
+table.t{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+.t th{background:var(--bg3);color:var(--gold);font-weight:600;padding:7px 9px;text-align:center;position:sticky;top:0;z-index:2;border-bottom:1px solid var(--bd);white-space:nowrap;font-size:12px}
+.t td{padding:5px 9px;text-align:right;border-bottom:1px solid #1b2b47;white-space:nowrap}
+.t td.l{text-align:left} .t td.nw{white-space:nowrap}
+.t tbody tr:hover{background:#15264399} .t tr.tot td{font-weight:700;border-top:2px solid var(--gold)}
+.t.dense td,.t.dense th{padding:4px 7px;font-size:12.5px}
+.t select,.t input{padding:2px 4px;font-size:12px} .t select.chg{border-color:var(--gold);background:#3a3010}
+.muted{color:var(--mu);font-size:12px} .note{color:var(--mu);font-size:12px;margin:8px 2px}
+.warn{background:#3a2a10;border:1px solid #a97a1a;color:#ffd78a;padding:8px 12px;border-radius:8px;margin:8px 0}
+details{background:var(--bg2);border:1px solid var(--bd);border-radius:8px;margin:6px 0;padding:6px 12px} summary{cursor:pointer}
+.log{background:#060d1a;border:1px solid var(--bd);border-radius:6px;padding:8px;max-height:200px;overflow:auto;font-size:12px;margin:0;white-space:pre-wrap}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--gold);color:#111;padding:10px 18px;border-radius:8px;font-weight:600;opacity:0;transition:.3s;pointer-events:none;z-index:99}
+#toast.show{opacity:1;transform:translateX(-50%)}
+
+.subtabs{display:flex;gap:6px;margin:0 0 12px}
+.stab{background:var(--bg2);border:1px solid var(--bd);color:var(--mu);padding:6px 14px;border-radius:20px;cursor:pointer}
+.stab.on{background:var(--gold);color:#101010;border-color:var(--gold);font-weight:600}
+/* Formulaire 2086 : rendu « papier » */
+.paper{background:#fff;color:#111;border-radius:6px;padding:22px 26px;max-width:1000px;margin:0 auto 16px;font-size:13px}
+.paper .p-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;border-bottom:2px solid #111;padding-bottom:10px;margin-bottom:12px}
+.paper .rf{font:700 13px Georgia,serif;letter-spacing:.5px}
+.paper .p-title{text-align:center;font-weight:700;font-size:15px;line-height:1.35}.paper .p-title small{font-weight:400;font-size:12px}
+.paper .cerfa{text-align:right}.paper .cerfa i{font:italic 700 20px Georgia,serif;border:2px solid #111;border-radius:50%;padding:2px 12px}
+.paper .p-box{border:1px solid #111;padding:8px 12px;margin-bottom:14px}.paper .p-h1{font-weight:700;border-bottom:1px solid #111;padding-bottom:4px;margin-bottom:6px}
+.paper .idr{display:flex;gap:8px;align-items:center;margin:4px 0}.paper .idr b{min-width:70px}.paper .idr.s{font-size:12px;color:#333;margin:6px 0}
+.paper .p-h2{font-weight:700;font-size:15px;margin:14px 0 4px}.paper .p-h2 span,.paper .p-h3 span{display:inline-block;width:34px}
+.paper .p-h3{font-weight:700;margin:2px 0}.paper .mt{margin-top:22px;border-top:2px solid #111;padding-top:10px}
+.paper .paper-sec{margin:8px 0 14px}.paper .exemplaire{background:#eee;padding:3px 8px;font-weight:600;margin:6px 0}
+.paper .sub{font-weight:700;font-size:12px;margin:10px 0 4px}
+.paper .cl{display:grid;grid-template-columns:44px minmax(150px,1.6fr) repeat(5,1fr);gap:6px;align-items:center;margin:3px 0}
+.paper .cl.tot{grid-template-columns:44px 1fr 170px;margin-top:10px}
+.paper .cn{color:#222;font-size:12px}.paper .cb{font-size:12px;line-height:1.25}
+.paper .cc{border:1px solid #111;min-height:26px;padding:3px 6px;text-align:right;display:flex;flex-direction:column;justify-content:center;align-items:flex-end;background:#fff}
+.paper .cl.head .cc{border:none;text-align:center;align-items:center;min-height:0}
+.paper .cl.aux .cc{border:none;min-height:0;color:#555}.paper .cl.pv .cc{background:#f3f3f3}
+.paper .cc.big{min-height:34px;border-width:2px;font-size:15px}
+.paper small{font-size:10.5px;color:#555}
+.paper input.fi{background:#fff;color:#111;border:1px solid #bbb;border-radius:3px;padding:2px 5px;font:inherit;text-align:right;width:100%}
+.paper input.fi.wide{width:100%;text-align:left}
+.paper .pos{color:#0a7a35}.paper .neg{color:#b42318}
+.paper .verdict{margin:6px 0;border-radius:6px;padding:6px 10px}.paper .ok{background:#e6f4ea;border:1px solid #6fcf97}.paper .warn{background:#fff3d6;color:#6b4b00;border:1px solid #d9a40a}
+.paper .note2{font-size:11.5px;color:#444;margin:8px 0 0}
+@media print{
+  body{background:#fff}header,#tabs,.noprint,#toast{display:none!important}
+  main{padding:0;max-width:none}.paper{box-shadow:none;border-radius:0;max-width:none;padding:8mm}
+  .paper input.fi{border:none;background:transparent}.paper .paper-sec{break-inside:avoid}
+}
+
+.tip{position:relative}
+.tip::after{content:attr(data-tip);white-space:pre-line;position:absolute;left:0;bottom:calc(100% + 8px);width:320px;max-width:80vw;
+  background:#060d1a;color:var(--tx);border:1px solid var(--gold);border-radius:8px;padding:9px 11px;font:400 12px/1.45 system-ui,sans-serif;
+  text-align:left;box-shadow:0 6px 18px #000a;opacity:0;visibility:hidden;transform:translateY(4px);transition:opacity .15s,transform .15s;pointer-events:none;z-index:60}
+.tip:hover::after,.tip:focus-visible::after{opacity:1;visibility:visible;transform:none}
+@media print{.tip::after{display:none}}
+
+/* Tableau « Lignes importées » : colonnes à largeur fixe, filtres contenus dans leur cellule */
+table.rawt{table-layout:fixed;width:100%;min-width:1095px}
+table.rawt th,table.rawt td{overflow:hidden;text-overflow:ellipsis}
+table.rawt td:last-child{white-space:normal}
+.t th.fcell{position:static;background:var(--bg2);padding:3px 4px}
+table.rawt .fi2{display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;margin:0;padding:2px 4px;font-size:11px}
+table.rawt .fi2+.fi2{margin-top:3px}
+
+/* Synchronisation Firebase : pastille d'état et écran de connexion */
+.chip{margin-left:auto;padding:5px 12px;border-radius:16px;font-size:12px;border:1px solid var(--bd);cursor:pointer;background:var(--bg3);color:var(--mu);white-space:nowrap;max-width:55vw;overflow:hidden;text-overflow:ellipsis}
+.chip.ok{color:var(--pos);border-color:#2f6b4a}.chip.pending,.chip.sending,.chip.loading{color:var(--gold);border-color:var(--gold)}.chip.error{color:var(--neg);border-color:var(--neg)}
+.overlay{position:fixed;inset:0;background:#0a1628f5;z-index:200;align-items:center;justify-content:center;padding:16px}
+.loginbox{background:var(--bg2);border:1px solid var(--gold);border-radius:12px;padding:22px 26px;width:360px;max-width:100%;box-shadow:0 10px 40px #000a}
+.loginbox h2{margin:0 0 4px;color:var(--gold);font-family:Georgia,serif}
+.loginbox label{display:block;margin:10px 0;color:var(--mu)}
+.loginbox label input[type=email],.loginbox label input[type=password]{display:block;width:100%;margin-top:4px;box-sizing:border-box;padding:8px}
+.loginbox .chk{display:flex;gap:8px;align-items:center}
+.loginmsg{min-height:20px;color:var(--neg);font-size:13px;margin:6px 0}
+.linkbtn{background:none;border:none;color:var(--gold);cursor:pointer;text-decoration:underline;padding:6px 0;margin-left:8px}
+@media print{.overlay,.chip{display:none!important}}
+</style>
+</head>
+<body>
+<header><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="6" fill="none" stroke="#d4af37" stroke-width="2"/><polyline points="8,28 16,18 22,24 32,10" fill="none" stroke="#d4af37" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><div><h1>Suivi Invest</h1><small>Crypto-actifs &amp; actions</small></div><div id="syncChip" class="chip off" data-act="syncNow" title="Synchronisation Firebase">☁ Non connecté</div></header>
+<div id="tabs"></div>
+<main id="view"></main>
+<div id="toast"></div>
+<div id="login" class="overlay" style="display:none">
+  <form id="loginForm" class="loginbox" autocomplete="on">
+    <h2>Suivi Invest</h2><p class="muted" style="margin:0 0 6px">Connexion à votre base Firebase (e-mail et mot de passe)</p>
+    <label>E-mail<input id="loginEmail" type="email" autocomplete="username"></label>
+    <label>Mot de passe<input id="loginPw" type="password" autocomplete="current-password"></label>
+    <label class="chk"><input id="loginRemember" type="checkbox" checked> Rester connecté sur cet appareil</label>
+    <div id="loginMsg" class="loginmsg"></div>
+    <button class="btn" id="loginBtn" type="submit">Se connecter</button>
+    <button class="linkbtn" type="button" data-act="resetPw">Mot de passe oublié ?</button>
+  </form>
+</div>
+<script>
+/* Aucune donnée embarquée : tout est lu/écrit dans Firebase Realtime Database (voir cloudLoad / save). */
+/* ===== CORE : logique de calcul (prix moyens, plus-values, fiscalité) — aucune donnée personnelle ===== */
+const TYPES = ['Achat', 'Vente', 'SwapT', 'SwapF', 'Dépôt', 'Retrait', 'Récompense'];
+const SELL_LIKE = new Set(['Vente', 'SwapF', 'Retrait']);
+
+function rnd(x, n) { const f = Math.pow(10, n); return Math.sign(x) * Math.round(Math.abs(x) * f) / f; }
+function lc(s) { return String(s || '').trim().toLowerCase(); }
+
+/* --- Prix moyens --- */
+const num = x => (typeof x === 'number' && isFinite(x)) ? x : 0;           // null / NaN / texte -> 0
+const safeDiv = (a, b) => { a = num(a); b = num(b); return Math.abs(b) > 1e-12 ? a / b : 0; };
+/* cost = coût d'acquisition (EUR) ; qtyBought = parts ACHETÉES (hors staking) ; rewards = parts reçues en staking.
+   Le staking augmente le nombre de parts mais ne coûte rien : le coût reste identique, seule la quantité change. */
+function averagePrices(cost, qtyBought, rewards) {
+  const c = num(cost), q = Math.max(num(qtyBought), 0), r = Math.max(num(rewards), 0);
+  return { avg: safeDiv(c, q), avgStaking: safeDiv(c, q + r), qtyTotal: q + r };
+}
+
+/* --- Règle de classification automatique d'une ligne Bitpanda --- */
+function ruleType(r, sellTs, buyTs, rewardSet, swapMap) {
+  const k = r.ts.slice(0, 19);
+  switch (r.type) {
+    case 'deposit': return 'Dépôt';
+    case 'withdrawal': return 'Retrait';
+    case 'buy': return sellTs.has(k) ? 'SwapT' : 'Achat';
+    case 'sell': return buyTs.has(k) ? 'SwapF' : 'Vente';
+    case 'transfer':
+      if (swapMap && swapMap.has(r.id)) return swapMap.get(r.id);                       // swap crypto -> crypto exporté en 2 « transfer »
+      return (r.io === 'incoming' && rewardSet.has(r.asset)) ? 'Récompense' : '';
+    default: return '';
+  }
+}
+
+/* Bitpanda exporte certains échanges crypto -> crypto (ex. BEST -> VSN, COREUM -> TX) non pas en « sell » + « buy » mais en DEUX lignes
+   « transfer » à la même seconde : l'une sortante (actif cédé), l'autre entrante (actif reçu), d'actifs différents.
+   Elles étaient ignorées (aucun type « buy/sell »). On les reconnaît : sortant = SwapF, entrant = SwapT.
+   Règle prudente : 1 sortant + 1 entrant exactement, actifs différents, hors monnaie fiat. */
+function swapTransferMap(raw) {
+  const g = {};
+  raw.forEach(r => { if (r.type === 'transfer' && !/fiat/i.test(r.cls || '')) (g[r.ts.slice(0, 19)] = g[r.ts.slice(0, 19)] || []).push(r); });
+  const m = new Map();
+  Object.values(g).forEach(rs => {
+    const out = rs.filter(r => r.io === 'outgoing'), inn = rs.filter(r => r.io === 'incoming');
+    if (out.length === 1 && inn.length === 1 && out[0].asset !== inn[0].asset) { m.set(out[0].id, 'SwapF'); m.set(inn[0].id, 'SwapT'); }
+  });
+  return m;
+}
+
+/* --- Identité d'un actif SANS table de correspondance ---
+   Ticker = colonne « Asset » du CSV. Nature (Crypto / Stock / Wallet) = colonne « Asset class » du CSV.
+   Nom d'affichage = ticker (« Wallet » pour l'euro), sauf nom conservé dans le cache S.assets (données migrées d'anciennes sauvegardes). */
+function assetTypeFromClass(bp, cls) {
+  if (/fiat/i.test(cls || '') || ['EUR', 'USD', 'GBP', 'CHF'].includes(String(bp).toUpperCase())) return 'Wallet';
+  return /stock|etf|etc|commodit/i.test(cls || '') ? 'Stock' : 'Crypto';
+}
+function assetIndex(S) {
+  const byBp = {}, byName = {}, cache = S.assets || {};
+  S.raw.forEach(r => {
+    const bp = r.asset; if (!bp || byBp[bp]) return;
+    const c = cache[bp] || {};
+    const type = c.type || assetTypeFromClass(bp, r.cls);
+    const name = c.name || (type === 'Wallet' ? (String(bp).toUpperCase() === 'EUR' ? 'Wallet' : 'Wallet-' + bp) : bp);
+    byBp[bp] = { bp, name, type }; byName[name] = byBp[bp];
+  });
+  return { byBp, byName };
+}
+
+/* --- Transactions dérivées (triées du plus ancien au plus récent) --- */
+function buildTransactions(S) {
+  const aidx = assetIndex(S);   // (pas « idx » : déjà utilisé comme index de ligne plus bas)
+  const sellTs = new Set(), buyTs = new Set();
+  S.raw.forEach(r => { const k = r.ts.slice(0, 19); if (r.type === 'sell') sellTs.add(k); if (r.type === 'buy') buyTs.add(k); });
+  const rewardSet = new Set();   // plus de drapeau « récompense » par support : les airdrops se classent ligne par ligne (S.over)
+  const swapMap = swapTransferMap(S.raw);
+  const out = [];
+  S.raw.forEach((r, idx) => {
+    let t = ruleType(r, sellTs, buyTs, rewardSet, swapMap);
+    const ov = S.over[r.id];
+    if (ov !== undefined) t = (ov === '-') ? '' : ov;
+    if (!t) return;
+    const ai = aidx.byBp[r.asset] || { name: r.asset, type: 'Crypto' };
+    const name = ai.name;
+    const wallet = ai.type === 'Wallet';
+    out.push({
+      id: r.id, asset: name, bp: r.asset, ts: r.ts.slice(0, 19), type: t, auto: ruleType(r, sellTs, buyTs, rewardSet, swapMap),
+      F: wallet ? (r.fiat || 0) : (r.amt != null ? r.amt : (r.fiat || 0)), G: r.fiat || 0, src: 'bitpanda', idx
+    });
+  });
+  (S.manual || []).forEach((m, i) => {
+    out.push({ id: m.id, asset: m.asset, bp: '', ts: m.ts.slice(0, 19), type: m.type, auto: m.type, F: +m.F || 0, G: +m.G || 0, src: 'manuel', idx: 1e6 + i });
+  });
+  out.sort((a, b) => a.ts < b.ts ? -1 : a.ts > b.ts ? 1 :
+    ((a.type === 'SwapT') - (b.type === 'SwapT')) || (a.idx - b.idx));
+  return out;
+}
+
+/* --- Récompenses de staking (cumul par actif) --- */
+function buildStaking(S) {
+  const idx = assetIndex(S);
+  const per = {};
+  S.raw.forEach(r => {
+    if (r.type !== 'reward') return;
+    const ai = idx.byBp[r.asset]; const name = ai ? ai.name : r.asset;
+    (per[name] = per[name] || []).push({ ts: r.ts.slice(0, 19), amt: r.amt || 0, id: r.id, asset: name });
+  });
+  Object.values(per).forEach(a => {
+    a.sort((x, y) => x.ts < y.ts ? -1 : x.ts > y.ts ? 1 : 0);
+    let c = 0; a.forEach(x => { c += x.amt; x.cum = c; });
+  });
+  return per;
+}
+function cumBefore(per, asset, ts) {
+  const a = per[asset]; if (!a) return 0;
+  let c = 0;
+  for (let i = 0; i < a.length; i++) { if (a[i].ts < ts) c = a[i].cum; else break; }
+  return c;
+}
+function totalRewards(per, asset) { const a = per[asset]; return a && a.length ? a[a.length - 1].cum : 0; }
+
+/* --- Calcul complet --- */
+function compute(S) {
+  const tx = buildTransactions(S);
+  const per = buildStaking(S);
+  const idx = assetIndex(S);
+  const typeOf = n => idx.byName[n] ? idx.byName[n].type : (n === 'Wallet' || /^Wallet-/.test(n) ? 'Wallet' : 'Crypto');
+
+  // appariement SwapT <-> SwapF (même horodatage, montant fiat le plus proche)
+  const sellsByTs = {};
+  tx.forEach(t => { if (t.type === 'SwapF') (sellsByTs[t.ts] = sellsByTs[t.ts] || []).push(t); });
+  tx.filter(t => t.type === 'SwapT').forEach(t => {
+    const c = (sellsByTs[t.ts] || []).filter(s => !s.partner);
+    if (!c.length) return;
+    c.sort((a, b) => Math.abs(a.G - t.G) - Math.abs(b.G - t.G));
+    t.partner = c[0]; c[0].partner = t;
+  });
+
+  const A = {}, hist = {}; // état par actif, historique des quantités
+  let W = 0, Acq = 0, Frac = 0;
+  const rows = [];
+  const missing = [];
+  tx.forEach(t => {
+    const st = A[t.asset] || (A[t.asset] = { I: 0, L: 0, N: 0, O: 0 });
+    const J = cumBefore(per, t.asset, t.ts);
+    const sell = SELL_LIKE.has(t.type);
+    const F = t.F, G = t.G;
+    const den = st.I + J;
+    const ratio = den ? F / den : 0;
+    const pre = { I: st.I, L: st.L, N: st.N, J };
+    const I = st.I + (sell ? -F : F);
+    const K = rnd(I + J, 8);
+    const L = rnd(sell ? st.L - st.L * ratio : st.L + G, 3);
+    const M = L > 0 ? (K ? L / K : 0) : (den ? st.L / den : 0);
+    let N;
+    if (t.type === 'Achat' || t.type === 'Dépôt') N = st.N + G;
+    else if (t.type === 'Vente' || t.type === 'SwapF') N = st.N * (1 - ratio);
+    else if (t.type === 'SwapT') {
+      const p = t.partner;
+      if (p && p.pre) { const d2 = p.pre.I + p.pre.J; N = (d2 ? (p.F / d2) : 0) * p.pre.N + st.N; }
+      else N = st.N + G;
+    }
+    else if (t.type === 'Récompense') N = st.N;
+    else if (t.type === 'Retrait') N = st.N - G;
+    else N = 0;
+    const O = safeDiv(N, I);          // prix moyen v2 hors staking
+    const Ok = safeDiv(N, K);         // prix moyen v2 staking inclus
+    const isSale = (t.type === 'Vente' || t.type === 'SwapF');
+    const P = isSale ? G - F * M : 0;
+    const Q = isSale ? (M ? P / (M * F) : 0) : 0;
+    t.pre = pre; t.J = J; t.I = I; t.K = K; t.L = L; t.M = M; t.N = N; t.O = O; t.Ok = Ok; t.P = P; t.Q = Q;
+    st.I = I; st.L = L; st.N = N; st.O = O; st.K = K; st.lastTs = t.ts;
+    (hist[t.asset] = hist[t.asset] || []).push({ ts: t.ts, I });
+    t.cls = typeOf(t.asset);
+  });
+
+  // nature fiscale (colonne V) + base 150 VH bis (W, X, Y)
+  const amountAt = (asset, ts) => {
+    const h = hist[asset]; if (!h) return 0;
+    let last = null; for (const e of h) { if (e.ts < ts) last = e; else break; }
+    if (!last) return 0;
+    return last.I + cumBefore(per, asset, ts);
+  };
+  const portfolioValueAt = (ts) => {
+    let v = 0, inc = false;
+    Object.keys(hist).forEach(a => {
+      if (typeOf(a) !== 'Crypto') return;
+      const q = amountAt(a, ts); if (q <= 1e-9) return;
+      const p = S.prices[a + '|' + ts];
+      if (p == null || p <= 0) { inc = true; missing.push({ asset: a, ts }); } else v += q * p;
+    });
+    return { v, inc };
+  };
+  const cryptoSaleDates = new Set();
+  tx.forEach(t => {
+    let V;
+    if (t.cls === 'Wallet') V = 'Dépôt/Retrait';
+    else if (t.cls === 'Crypto') {
+      if (t.type === 'SwapF') V = (t.partner && t.partner.cls === 'Crypto') ? 'Swap' : 'Vente';
+      else if (t.type === 'SwapT') V = (t.partner && t.partner.cls === 'Crypto') ? 'Swap' : 'Achat';
+      else if (t.type === 'Récompense') V = 'Achat'; else V = t.type;
+    } else {
+      if (t.type === 'SwapF') V = 'Vente'; else if (t.type === 'SwapT' || t.type === 'Récompense') V = 'Achat'; else V = t.type;
+    }
+    t.V = V;
+    const Wprev = W; t.Wprev = Wprev;
+    t.AcqPrev = Acq; t.FracPrev = Frac;      // lignes 220 / 221 du formulaire 2086 (cumuls avant la cession)
+    t.X = 0; t.Y = 0; t.Yinc = false;
+    if (t.cls === 'Crypto') {
+      if (V === 'Achat') { W = Wprev + t.G; Acq += t.G; }
+      else if (V === 'Vente') {
+        cryptoSaleDates.add(t.ts);
+        const pv = portfolioValueAt(t.ts); t.X = pv.v;
+        if (pv.inc || !pv.v) { t.Yinc = true; t.Y = 0; }
+        else { W = Wprev * (1 - t.G / pv.v); t.Y = t.G - Wprev * (t.G / pv.v); Frac += Wprev * (t.G / pv.v); }
+        if (t.Yinc) W = Wprev; // base inchangée tant que le prix manque
+      }
+    }
+    if (t.cls === 'Stock' && V === 'Vente') t.Y = t.P;
+    t.W = W;
+  });
+
+  // totaux Transactions
+  const sum = f => tx.reduce((s, t) => s + f(t), 0);
+  const D4 = sum(t => t.type === 'Dépôt' ? t.G : t.type === 'Retrait' ? -t.G : 0);
+  const D5 = sum(t => t.type === 'Vente' ? t.G : 0);
+  const D6 = sum(t => t.type === 'Récompense' ? t.G : 0);
+  const H4 = sum(t => t.Y);
+  const avg = (ty) => { const a = tx.filter(t => t.type === ty); return a.length ? a.reduce((s, t) => s + t.Q, 0) / a.length : 0; };
+  const pfu = S.pfu;
+  const K4 = H4 >= 0 ? H4 * (1 - pfu) : H4;
+  const totals = { D4, D5, D6, H4, H5: avg('SwapF'), H6: avg('Vente'), K4, sumP: sum(t => t.P) };
+  const divTotal = (S.divs || []).reduce((s, d) => s + (+d.amount || 0), 0);
+
+  // lignes du portefeuille
+  const pf = [];
+  Object.keys(A).forEach(a => {
+    if (typeOf(a) === 'Wallet') return;
+    const st = A[a];
+    const mine = tx.filter(t => t.asset === a);
+    const C = st.I, E = totalRewards(per, a), H = st.N;
+    const ap = averagePrices(H, C, E);
+    const F = ap.qtyTotal, G = ap.avgStaking;
+    // "No loss depuis la dernière vente totale" (macro Calc_SimulAveragePriceNoLossSinceLastFullSell)
+    let acc = 0;
+    for (let i = mine.length - 1; i >= 0; i--) {
+      const t = mine[i];
+      if (t.L === 0) break;
+      if (t.type === 'Achat' || t.type === 'SwapT' || t.type === 'Dépôt') acc += t.G;
+      else if (SELL_LIKE.has(t.type)) acc -= t.G;
+    }
+    const noLossLast = F ? acc / F : 999999;
+    // "No loss full time"
+    let buys = 0, sells = 0, ps = 0;
+    mine.forEach(t => {
+      if (t.type === 'Achat' || t.type === 'SwapT' || t.type === 'Récompense') buys += t.G;
+      if (t.type === 'Vente' || t.type === 'SwapF') sells += t.G;
+      ps += t.P;
+    });
+    const noLossFull = F ? (buys - sells - ps) / F : 0;
+    const tgt = S.target;
+    const Kp = (1 + tgt) * G;
+    const Np = ((1 + tgt - pfu) * G) / (1 - pfu);
+    pf.push({
+      name: a, cls: typeOf(a), C, D: ap.avg, E, F, G, H, noLossLast, noLossFull,
+      swapPrice: Kp, swapGain: Kp * F - G * F, swapPf: Kp * F,
+      sellPrice: Np, sellGain: (Np * F - G * F) * (1 - pfu), sellPf: Np * F
+    });
+  });
+  return { assets: idx.byName, tx, per, A, pf, totals, divTotal, missing, cryptoSaleDates: [...cryptoSaleDates].sort(), amountAt, hist, portfolioValueAt };
+}
+
+/* --- Import d'un export CSV Bitpanda (texte) --- */
+/* Lecture d'une ligne CSV avec séparateur (',' ou ';') et guillemets (champs entre guillemets, "" = guillemet littéral). */
+function parseCSVLine(line, delim) {
+  delim = delim || ',';
+  const out = []; let cur = '', q = false;
+  for (let i = 0; i < line.length; i++) {
+    const c = line[i];
+    if (q) { if (c === '"') { if (line[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true; else if (c === delim) { out.push(cur); cur = ''; } else cur += c;
+  }
+  out.push(cur); return out;
+}
+/* Certains exports (repassés par Excel, ou lignes contenant un champ entre guillemets comme "Stock (derivative)") se
+   retrouvent ENTIÈREMENT entourés de guillemets, guillemets internes doublés :
+        "Transaction ID,Timestamp,""Transaction Type"",…"      ->   Transaction ID,Timestamp,"Transaction Type",…
+   Lue telle quelle, une telle ligne ne forme qu'UN seul champ : l'en-tête n'est plus reconnu et les lignes sont perdues. */
+function unwrapLine(l) {
+  const s = l.trim();
+  if (s.length > 2 && s[0] === '"' && s[s.length - 1] === '"' && s.indexOf('""') >= 0) {
+    const inner = s.slice(1, -1);
+    if (inner.replace(/""/g, '').indexOf('"') < 0) return inner.replace(/""/g, '"');   // tous les guillemets internes sont doublés
+  }
+  return l;
+}
+function parseBitpandaCSV(text) {
+  text = String(text).replace(/^\uFEFF/, '');                       // BOM éventuel
+  const lines = text.split(/\r?\n/).map(unwrapLine);
+  const h = lines.findIndex(l => /^"?Transaction ID"?\s*[,;]/i.test(l.trim()));
+  if (h < 0) throw new Error("En-tête « Transaction ID » introuvable : ce n'est pas un export Bitpanda.");
+  const delim = (lines[h].split(';').length > lines[h].split(',').length) ? ';' : ',';   // CSV français : séparateur « ; »
+  const head = parseCSVLine(lines[h], delim).map(x => x.trim().toLowerCase());
+  const ix = n => head.indexOf(n.toLowerCase());
+  const col = { id: ix('Transaction ID'), ts: ix('Timestamp'), type: ix('Transaction Type'), io: ix('In/Out'), fiat: ix('Amount Fiat'), amt: ix('Amount Asset'), asset: ix('Asset'), cls: ix('Asset class') };
+  const missing = ['id', 'ts', 'type', 'asset'].filter(k => col[k] < 0);
+  if (missing.length) throw new Error('Colonnes introuvables dans le fichier : ' + missing.join(', ') + '.');
+  const num = s => {
+    if (s == null) return null; s = String(s).trim().replace(/\s/g, '');
+    if (delim === ';') s = s.replace(',', '.');                       // décimale française
+    const v = parseFloat(s); return isNaN(v) ? null : v;
+  };
+  const get = (c, k) => (col[k] >= 0 && c[col[k]] != null) ? c[col[k]].trim() : '';
+  const out = []; let dataLines = 0, skipped = 0; const bad = [];
+  for (let i = h + 1; i < lines.length; i++) {
+    if (!lines[i].trim()) continue;
+    dataLines++;
+    const c = parseCSVLine(lines[i], delim);
+    const id = get(c, 'id'), ts = get(c, 'ts'), type = get(c, 'type');
+    if (!id || !ts || !type) { skipped++; if (bad.length < 5) bad.push('ligne ' + (i + 1) + ' : ' + lines[i].slice(0, 80)); continue; }   // jamais ignorée en silence : comptée et signalée
+    out.push({ id, ts, type, io: get(c, 'io'), fiat: num(c[col.fiat]), amt: num(c[col.amt]), asset: get(c, 'asset'), cls: get(c, 'cls') });
+  }
+  out.meta = { dataLines, skipped, bad };
+  return out;
+}
+
+/* Traitement réservé à chaque ligne Bitpanda importée (pour l'afficher et vérifier que RIEN n'est perdu) */
+function rawTreatment(S) {
+  const sellTs = new Set(), buyTs = new Set();
+  S.raw.forEach(r => { const k = r.ts.slice(0, 19); if (r.type === 'sell') sellTs.add(k); if (r.type === 'buy') buyTs.add(k); });
+  const rewardSet = new Set();   // plus de drapeau « récompense » par support : les airdrops se classent ligne par ligne (S.over)
+  const swapMap = swapTransferMap(S.raw);
+  const idx = assetIndex(S);
+  return S.raw.map(r => {
+    const auto = ruleType(r, sellTs, buyTs, rewardSet, swapMap);
+    let t = auto;
+    const ov = S.over[r.id]; if (ov !== undefined) t = (ov === '-') ? '' : ov;
+    const name = idx.byBp[r.asset] ? idx.byBp[r.asset].name : r.asset;
+    if (t) return { r, name, kind: 'Transaction', label: t, auto };
+    if (r.type === 'reward') return { r, name, kind: 'Staking', label: 'Récompense de staking', auto, fixed: true };
+    if (r.type === 'transfer' && r.io === 'incoming' && !/fiat/i.test(r.cls || '')) return { r, name, kind: 'Ignorée', auto, label: 'Transfert entrant isolé (retour de staking, ou airdrop : classer en « Récompense » si besoin)' };
+    if (/^transfer/.test(r.type)) return { r, name, kind: 'Ignorée', auto, label: 'Transfert interne / mise en staking (aucun effet sur le coût)' };
+    return { r, name, kind: 'Ignorée', auto, label: 'Type non géré : ' + r.type };
+  });
+}
+
+if (typeof module !== 'undefined') module.exports = { compute, buildTransactions, parseBitpandaCSV, rawTreatment, swapTransferMap, TYPES, SELL_LIKE, rnd };
+
+/* ===== APP : interface ===== */
+let S = null, R = null, TAB = 'portfolio';
+const UI = { showSold: false, fAsset: '', fType: '', fText: '', logs: [], sims: null };
+
+/* ---------- état : stocké dans FIREBASE REALTIME DATABASE (/invest/<uid>), aucune donnée locale ---------- */
+/* Toutes les données de l'utilisateur (transactions, prix, saisies, clés API, réglages) vivent dans UN seul objet S, en mémoire, et sont
+   synchronisées avec Firebase Realtime Database à l'emplacement /invest/<uid> de l'utilisateur connecté (e-mail + mot de passe).
+   Aucune bibliothèque externe : on appelle directement les API REST de Firebase (Identity Toolkit pour la connexion, RTDB pour les données),
+   ce qui fonctionne aussi quand le fichier HTML est ouvert en local (file://). Le navigateur ne conserve que la SESSION (jeton de
+   rafraîchissement), jamais le mot de passe ni les données. */
+const STATE_VERSION = 1;
+const FB = {                                   // configuration publique du projet Firebase (la clé API n'est pas un secret : ce sont les règles de la base qui protègent les données)
+  apiKey: "AIzaSyA_cR8MWJxWddh1y9M9dXhzVQ_z4-s_F7U",
+  authDomain: "personal-data-27207.firebaseapp.com",
+  databaseURL: "https://personal-data-27207-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "personal-data-27207"
+};
+const AUTH_KEY = 'suiviInvest_auth';           // seul élément stocké localement : { email, uid, refreshToken, remember }
+
+/* État vierge : c'est ce que voit l'utilisateur tant que son compte Firebase ne contient rien. */
+function defaultState() {
+  return {
+    v: STATE_VERSION,
+    raw: [],            // lignes de l'export Bitpanda
+    assets: {},         // cache des identifiants récupérés auprès des sites (CoinGecko / CryptoCompare / MarketStack), par ticker Bitpanda
+    over: {}, prices: {}, divs: [], manual: [], sims: [], spot: {}, spotTs: '', stakeRates: {},
+    keys: { coindesk: '', marketstack: '', unirate: '' },
+    pfu: 0.3, target: 0.3, simPfu: 0.3, simTarget: 0.1, simFee: null, f2086: null
+  };
+}
+/* Firebase transforme les tableaux en objets {"0":…,"1":…} et supprime les listes / objets vides : on remet tout en forme. */
+const _asList = v => Array.isArray(v) ? v : (v && typeof v === 'object') ? Object.keys(v).sort((a, b) => (+a) - (+b)).map(k => v[k]) : [];
+const _asMap = v => Array.isArray(v) ? Object.assign({}, v) : (v && typeof v === 'object') ? v : {};
+/* Valide / complète un objet d'état (venant de Firebase ou d'un fichier de sauvegarde) : ne fait jamais confiance à son contenu. */
+function normalizeState(src) {
+  const d = defaultState(), o = (src && typeof src === 'object' && !Array.isArray(src)) ? src : {};
+  Object.keys(d).forEach(k => { if (o[k] !== undefined && o[k] !== null) d[k] = o[k]; });
+  ['raw', 'divs', 'manual', 'sims'].forEach(k => { d[k] = _asList(d[k]); });
+  ['over', 'prices', 'spot', 'stakeRates', 'assets'].forEach(k => { d[k] = _asMap(d[k]); });
+  d.keys = Object.assign({ coindesk: '', marketstack: '', unirate: '' }, (d.keys && typeof d.keys === 'object') ? d.keys : {});
+  ['pfu', 'target', 'simPfu', 'simTarget'].forEach(k => { if (typeof d[k] !== 'number' || !isFinite(d[k])) d[k] = defaultState()[k]; });
+  /* Migration des anciennes données : l'ancienne « table de correspondance » (o.map) est convertie en cache S.assets (noms, natures et
+     identifiants conservés) et les supports marqués « récompense » deviennent des classements ligne par ligne (S.over). Aucune perte. */
+  const oldMap = _asList(o.map);
+  if (oldMap.length) {
+    const flagged = new Set();
+    oldMap.forEach(m => {
+      if (!m || !m.bp) return;
+      if (!d.assets[m.bp]) d.assets[m.bp] = { name: m.name, type: m.type, cg: m.cg || '', cc: m.cc || '', ms: m.ms || '', src: 'migré' };
+      if (m.reward) flagged.add(m.bp);
+    });
+    if (flagged.size) {
+      const sw = swapTransferMap(d.raw);
+      d.raw.forEach(r => { if (r.type === 'transfer' && r.io === 'incoming' && flagged.has(r.asset) && !sw.has(r.id) && d.over[r.id] === undefined) d.over[r.id] = 'Récompense'; });
+    }
+  }
+  d.v = STATE_VERSION;
+  return d;
+}
+
+/* ===================== SYNCHRONISATION FIREBASE (API REST) ===================== */
+/* Règle de conflit : « dernière écriture gagne, mais jamais en silence ». Chaque envoi incrémente un numéro de révision (_meta.rev).
+   Avant d'écrire, on relit la révision du cloud : si elle a changé depuis notre dernier chargement/envoi (un autre appareil a écrit),
+   l'application demande : écraser le cloud avec cette page, ou charger le cloud (la version locale est d'abord téléchargée en JSON). */
+const SYNC = { loaded: false, dirty: false, busy: false, again: false, ver: 0, rev: 0, timer: null, retry: 0, status: 'off', msg: '', lastOk: '', lastCheck: 0, delay: 1500,
+  device: ((typeof navigator !== 'undefined' && navigator.platform) || 'appareil') + '-' + Math.random().toString(36).slice(2, 6) };
+let AUTH = null;                                // { email, uid, idToken, refreshToken, exp, remember }
+class SyncErr extends Error { constructor(kind, msg) { super(msg); this.kind = kind; } }   // kind : net | auth | perm | http | shape
+
+const FB_MSG = {
+  EMAIL_NOT_FOUND: 'Adresse e-mail inconnue.', INVALID_PASSWORD: 'Mot de passe incorrect.', INVALID_LOGIN_CREDENTIALS: 'E-mail ou mot de passe incorrect.',
+  USER_DISABLED: 'Ce compte est désactivé.', TOO_MANY_ATTEMPTS_TRY_LATER: 'Trop de tentatives : réessayez plus tard.', INVALID_EMAIL: 'Adresse e-mail invalide.',
+  MISSING_PASSWORD: 'Saisissez le mot de passe.', MISSING_EMAIL: "Saisissez l'adresse e-mail.", OPERATION_NOT_ALLOWED: "La connexion par e-mail et mot de passe n'est pas activée pour ce projet Firebase.",
+  TOKEN_EXPIRED: 'Session expirée : reconnectez-vous.', INVALID_REFRESH_TOKEN: 'Session invalide : reconnectez-vous.', USER_NOT_FOUND: 'Compte introuvable : reconnectez-vous.',
+  API_KEY_HTTP_REFERRER_BLOCKED: "La clé API Firebase refuse les requêtes depuis un fichier local (restriction « référents HTTP » dans Google Cloud)."
+};
+const fbMsg = code => { code = String(code || ''); const k = Object.keys(FB_MSG).find(c => code.indexOf(c) === 0 || code.indexOf(c) >= 0); return k ? FB_MSG[k] : ('Erreur Firebase : ' + (code || 'inconnue')); };
+
+/* fetch avec délai d'attente ; un échec réseau devient une SyncErr('net') */
+async function timedFetch(url, opts, ms) {
+  const ctl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  const t = ctl ? setTimeout(() => ctl.abort(), ms || 20000) : null;
+  try { return await fetch(url, Object.assign({}, opts || {}, ctl ? { signal: ctl.signal } : {})); }
+  catch (e) { throw new SyncErr('net', (e && e.name === 'AbortError') ? 'délai dépassé (Firebase ne répond pas)' : 'Firebase injoignable (réseau, hors-ligne ou blocage du navigateur)'); }
+  finally { if (t) clearTimeout(t); }
+}
+/* Appel Identity Toolkit / Secure Token ; renvoie le JSON ou lève une erreur lisible */
+async function authPost(url, body, asForm) {
+  const r = await timedFetch(url, { method: 'POST', headers: { 'Content-Type': asForm ? 'application/x-www-form-urlencoded' : 'application/json' }, body: asForm ? body : JSON.stringify(body) });
+  let j = null; try { j = JSON.parse(await r.text()); } catch (e) { }
+  if (!r.ok) throw new SyncErr('auth', fbMsg(j && j.error && (j.error.message || j.error.status)));
+  if (!j || typeof j !== 'object') throw new SyncErr('shape', 'Réponse de connexion illisible.');
+  return j;
+}
+function persistAuth() {
+  const rec = AUTH ? JSON.stringify({ email: AUTH.email, uid: AUTH.uid, refreshToken: AUTH.refreshToken, remember: !!AUTH.remember }) : null;
+  try { localStorage.removeItem(AUTH_KEY); } catch (e) { } try { sessionStorage.removeItem(AUTH_KEY); } catch (e) { }
+  if (!rec) return;
+  try { (AUTH.remember ? localStorage : sessionStorage).setItem(AUTH_KEY, rec); } catch (e) { }
+}
+function readSavedAuth() {
+  for (const get of [() => localStorage, () => sessionStorage]) {
+    try { const j = JSON.parse(get().getItem(AUTH_KEY)); if (j && j.refreshToken && j.uid) return { email: j.email || '', uid: j.uid, refreshToken: j.refreshToken, remember: !!j.remember, idToken: '', exp: 0 }; } catch (e) { }
+  }
+  return null;
+}
+async function signIn(email, password, remember) {
+  const j = await authPost('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + encodeURIComponent(FB.apiKey), { email, password, returnSecureToken: true });
+  if (!j.idToken || !j.refreshToken || !j.localId) throw new SyncErr('shape', 'Réponse de connexion incomplète.');
+  AUTH = { email: j.email || email, uid: j.localId, idToken: j.idToken, refreshToken: j.refreshToken, exp: Date.now() + (+j.expiresIn || 3600) * 1000, remember: !!remember };
+  persistAuth();
+}
+async function refreshAuth() {
+  if (!AUTH || !AUTH.refreshToken) throw new SyncErr('auth', 'Session absente : reconnectez-vous.');
+  const j = await authPost('https://securetoken.googleapis.com/v1/token?key=' + encodeURIComponent(FB.apiKey), 'grant_type=refresh_token&refresh_token=' + encodeURIComponent(AUTH.refreshToken), true);
+  if (!j.id_token) throw new SyncErr('shape', 'Réponse de renouvellement de session incomplète.');
+  AUTH = Object.assign({}, AUTH, { uid: j.user_id || AUTH.uid, idToken: j.id_token, refreshToken: j.refresh_token || AUTH.refreshToken, exp: Date.now() + (+j.expires_in || 3600) * 1000 });
+  persistAuth();
+}
+async function ensureToken() { if (!AUTH) throw new SyncErr('auth', 'Non connecté.'); if (!AUTH.idToken || Date.now() > AUTH.exp - 120000) await refreshAuth(); }
+
+/* Clés : Firebase interdit . $ # [ ] / et les caractères de contrôle dans les clés (noms de supports, tickers…) -> encodage réversible en %XX */
+const _badKey = /[%.$#\[\]\/\u0000-\u001f\u007f]/g;
+const encKey = k => k === '' ? '%00' : String(k).replace(_badKey, c => '%' + c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0'));
+const decKey = k => k === '%00' ? '' : String(k).replace(/%([0-9A-F]{2})/g, (m, h) => String.fromCharCode(parseInt(h, 16)));
+function mapKeys(v, f) {
+  if (Array.isArray(v)) return v.map(x => mapKeys(x, f));
+  if (v && typeof v === 'object') { const o = {}; Object.keys(v).forEach(k => { o[f(k)] = mapKeys(v[k], f); }); return o; }
+  return v;
+}
+const encodeDoc = v => mapKeys(v, encKey), decodeDoc = v => mapKeys(v, decKey);
+
+/* Appel de la base : /invest/<uid>[/chemin].json?auth=<jeton> ; un 401/403 = jeton expiré OU règles qui refusent l'accès */
+async function dbCall(method, path, body) {
+  await ensureToken();
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const url = FB.databaseURL.replace(/\/$/, '') + '/invest/' + encodeURIComponent(AUTH.uid) + (path ? '/' + path : '') + '.json?auth=' + encodeURIComponent(AUTH.idToken);
+    const opts = { method }; if (body !== undefined) { opts.headers = { 'Content-Type': 'application/json' }; opts.body = JSON.stringify(body); }
+    const r = await timedFetch(url, opts, 60000);
+    if ((r.status === 401 || r.status === 403) && attempt === 0) { await refreshAuth(); continue; }          // jeton peut-être expiré : on le renouvelle une fois
+    if (r.status === 401 || r.status === 403) throw new SyncErr('perm', "Accès refusé par Firebase : vérifiez les règles de la base (lecture/écriture sur /invest/<votre uid>) ou reconnectez-vous.");
+    if (!r.ok) throw new SyncErr('http', 'Erreur Firebase (HTTP ' + r.status + ').');
+    const t = await r.text();
+    if (!t || !t.trim()) throw new SyncErr('shape', 'Réponse Firebase vide (proxy ou portail captif ?) : rien n\'a été modifié.');   // une base vide répond « null », jamais un corps vide : on ne prend pas le risque d'écraser des données
+    try { return JSON.parse(t); } catch (e) { throw new SyncErr('shape', 'Réponse Firebase illisible (JSON invalide).'); }
+  }
+}
+
+/* Lecture : renvoie { empty } ou { state } et mémorise la révision */
+async function cloudLoad() {
+  const doc = await dbCall('GET', '');
+  if (doc == null) { SYNC.rev = 0; return { empty: true }; }
+  if (typeof doc !== 'object' || Array.isArray(doc)) throw new SyncErr('shape', 'Structure inattendue dans /invest/<uid> : ce n\'est pas un enregistrement de cette application.');
+  SYNC.rev = +(doc._meta && doc._meta.rev) || 0;
+  return { state: normalizeState(decodeDoc(doc)) };
+}
+/* Écriture : détecte un conflit (révision distante ≠ révision connue) sauf si force */
+async function pushState(force, state) {
+  const st = state || S;
+  const remote = await dbCall('GET', '_meta');
+  const rr = +(remote && remote.rev) || 0;
+  if (!force && rr !== SYNC.rev) return { conflict: true, remote: remote || {} };
+  const rev = Math.max(SYNC.rev, rr) + 1;
+  const doc = encodeDoc(JSON.parse(JSON.stringify(st)));
+  doc._meta = { app: 'suivi-invest', version: STATE_VERSION, rev, updatedAt: new Date().toISOString(), device: SYNC.device };
+  await dbCall('PUT', '', doc);
+  SYNC.rev = rev;
+  return { ok: true };
+}
+
+/* Appelée après CHAQUE modification (nom conservé) : envoi automatique différé ; rien n'est envoyé tant que les données n'ont pas été chargées */
+function save() {
+  if (!SYNC.loaded) return;
+  SYNC.dirty = true; SYNC.ver++;
+  setSync('pending'); clearTimeout(SYNC.timer); SYNC.timer = setTimeout(() => syncNow(false), SYNC.delay);
+}
+const _BACKOFF = [5000, 15000, 60000, 180000];
+async function syncNow(manual) {
+  if (!SYNC.loaded || !AUTH) { if (manual) toast('Connectez-vous à Firebase pour synchroniser.'); return; }
+  if (SYNC.busy) { SYNC.again = true; return; }
+  clearTimeout(SYNC.timer);
+  if (!SYNC.dirty && !manual) return;
+  SYNC.busy = true; setSync('sending');
+  try {
+    do {
+      SYNC.again = false;
+      const v0 = SYNC.ver;
+      const res = await pushState(false);
+      if (res.conflict) { await handleConflict(res.remote); return; }
+      if (SYNC.ver === v0) SYNC.dirty = false; else SYNC.again = true;       // une modification est arrivée pendant l'envoi : on renvoie
+    } while (SYNC.again);
+    SYNC.retry = 0; SYNC.lastOk = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); setSync('ok');
+    if (manual) toast('Données envoyées à Firebase.');
+  } catch (e) {
+    SYNC.dirty = true;
+    const msg = (e && e.message) || 'erreur inconnue';
+    setSync('error', msg); log('Synchronisation : ' + msg);
+    if (e.kind === 'auth') showLogin('Session expirée : reconnectez-vous. Vos modifications sont conservées dans cette page.');
+    else if (e.kind === 'net' || e.kind === 'http') { clearTimeout(SYNC.timer); SYNC.timer = setTimeout(() => syncNow(false), _BACKOFF[Math.min(SYNC.retry++, _BACKOFF.length - 1)]); }   // nouvel essai automatique (5 s, 15 s, 1 min, 3 min)
+    if (manual) toast('Envoi impossible : ' + msg);
+  } finally { SYNC.busy = false; }
+}
+async function handleConflict(remote) {
+  const when = remote.updatedAt ? new Date(remote.updatedAt).toLocaleString('fr-FR') : 'date inconnue';
+  const overwrite = confirm(`⚠ Conflit de synchronisation\n\nLes données Firebase ont été modifiées depuis un autre appareil (${remote.device || 'appareil inconnu'}, le ${when}) depuis votre dernier chargement.\n\nOK = ÉCRASER le cloud avec la version de cette page\nAnnuler = CHARGER la version du cloud (votre version locale est d'abord téléchargée en JSON, rien n'est perdu)`);
+  if (overwrite) {
+    await pushState(true);
+    SYNC.dirty = false; SYNC.lastOk = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); setSync('ok');
+    toast('Version de cette page enregistrée dans Firebase (cloud écrasé).');
+  } else {
+    download('suivi-invest-local-avant-chargement-cloud-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify({ app: 'suivi-invest', version: STATE_VERSION, exportedAt: new Date().toISOString(), data: S }), 'application/json');
+    await reloadFromCloud(true);
+    toast('Version du cloud chargée ; votre version locale a été téléchargée en JSON.');
+  }
+}
+/* Recharge S depuis Firebase (écrase l'affichage) */
+async function reloadFromCloud(silent) {
+  if (!AUTH) return;
+  if (!silent && SYNC.dirty && !confirm('Des modifications ne sont pas encore envoyées : elles seront perdues. Recharger quand même depuis Firebase ?')) return;
+  setSync('loading', 'Chargement…');
+  try {
+    const r = await cloudLoad();
+    S = r.empty ? defaultState() : r.state; SYNC.dirty = false; SYNC.loaded = true; resetUI(); render();
+    SYNC.lastOk = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); setSync('ok');
+    if (!silent) toast('Données rechargées depuis Firebase.');
+  } catch (e) { setSync('error', e.message); toast('Chargement impossible : ' + e.message); if (e.kind === 'auth') showLogin(e.message); }
+}
+/* Retour sur l'onglet / la fenêtre : un autre appareil a-t-il écrit ? (lecture de la seule révision, très légère) */
+async function checkRemote() {
+  if (!SYNC.loaded || SYNC.busy || !AUTH || Date.now() - SYNC.lastCheck < 20000) return;
+  SYNC.lastCheck = Date.now();
+  try {
+    const meta = await dbCall('GET', '_meta'); const rr = +(meta && meta.rev) || 0;
+    if (rr === SYNC.rev) return;
+    if (!SYNC.dirty) { await reloadFromCloud(true); toast('Données mises à jour depuis un autre appareil.'); }
+    else await syncNow(false);                                               // modifications locales + changement distant : passe par la résolution de conflit
+  } catch (e) { /* silencieux : on réessaiera au prochain retour sur la page */ }
+}
+
+/* ---- Pastille d'état (en-tête) et connexion ---- */
+function setSync(st, msg) {
+  SYNC.status = st; SYNC.msg = msg || '';
+  const label = ({ off: '☁ Non connecté', loading: '⟳ Chargement…', ok: '☁ Synchronisé' + (SYNC.lastOk ? ' ' + SYNC.lastOk : ''), pending: '● Modifications à envoyer…', sending: '⟳ Envoi…', error: '⚠ ' + (msg || 'Erreur de synchronisation') })[st] || '';
+  const el = $('syncChip'); if (el) { el.textContent = label; el.className = 'chip ' + st; el.title = (AUTH ? AUTH.email + ' — ' : '') + 'cliquer pour synchroniser maintenant'; }
+  const l2 = $('syncLine'); if (l2) l2.textContent = label.replace(/^[^A-Za-zÀ-ÿ]+/, '');
+}
+function showLogin(msg, canRetry) {
+  const o = $('login'); if (!o) return;
+  o.style.display = 'flex';
+  const saved = AUTH ? AUTH.email : ((readSavedAuth() || {}).email || '');
+  if (saved && !$('loginEmail').value) $('loginEmail').value = saved;
+  $('loginMsg').textContent = msg || '';
+  $('loginBtn').disabled = false; $('loginBtn').textContent = canRetry ? 'Réessayer' : 'Se connecter';
+}
+function hideLogin() { const o = $('login'); if (o) o.style.display = 'none'; }
+async function doLogin() {
+  const email = $('loginEmail').value.trim(), pw = $('loginPw').value;
+  if (!email || !pw) { if (!AUTH) { $('loginMsg').textContent = 'Saisissez votre e-mail et votre mot de passe.'; return; } }
+  $('loginBtn').disabled = true; $('loginMsg').textContent = 'Connexion…';
+  try {
+    if (email && pw) await signIn(email, pw, $('loginRemember').checked);   // sinon : simple nouvel essai avec la session existante
+    $('loginPw').value = '';
+    await startSession();
+  } catch (e) {
+    if (SYNC.status === 'error' && AUTH) return;       // startSession a déjà affiché le message détaillé (chargement impossible)
+    $('loginBtn').disabled = false; $('loginMsg').textContent = (e && e.message) || 'Connexion impossible.';
+  }
+}
+async function resetPassword() {
+  const email = $('loginEmail').value.trim();
+  if (!email) { $('loginMsg').textContent = "Saisissez d'abord votre e-mail."; return; }
+  try { await authPost('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key=' + encodeURIComponent(FB.apiKey), { requestType: 'PASSWORD_RESET', email }); $('loginMsg').textContent = 'E-mail de réinitialisation envoyé à ' + email + '.'; }
+  catch (e) { $('loginMsg').textContent = e.message; }
+}
+/* Après authentification : charge les données depuis Firebase. En cas d'échec, S reste vide ET l'envoi reste bloqué (on n'écrase jamais le cloud avec du vide) */
+async function startSession() {
+  SYNC.loaded = false; setSync('loading', 'Chargement…');
+  try {
+    const r = await cloudLoad();
+    S = r.empty ? defaultState() : r.state;
+    SYNC.loaded = true; SYNC.dirty = false; SYNC.retry = 0; resetUI(); hideLogin(); render();
+    SYNC.lastOk = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); setSync('ok');
+    if (r.empty) toast('Compte Firebase vide : importez un CSV ou restaurez une sauvegarde JSON.');
+  } catch (e) {
+    setSync('error', e.message);
+    showLogin('Chargement des données impossible : ' + e.message, e.kind === 'net' || e.kind === 'http' || e.kind === 'shape');
+    throw e;
+  }
+}
+async function bootCloud() {
+  const saved = readSavedAuth();
+  if (!saved) { setSync('off'); showLogin(''); return; }
+  AUTH = saved;
+  try { await startSession(); } catch (e) { /* startSession a déjà affiché l'écran de connexion avec le message */ if (e.kind === 'auth') { AUTH = null; setSync('off'); } }
+}
+async function signOut() {
+  if (SYNC.dirty && !confirm('Des modifications ne sont pas encore envoyées à Firebase. Se déconnecter quand même ?')) return;
+  AUTH = null; persistAuth(); SYNC.loaded = false; SYNC.dirty = false; clearTimeout(SYNC.timer);
+  S = defaultState(); resetUI(); render(); setSync('off'); showLogin('Vous êtes déconnecté.');
+}
+/* Encart « Synchronisation Firebase » de l'onglet Données & API */
+function vSync() {
+  return `
+  <div class="card"><h3>☁ Synchronisation Firebase</h3>
+    <div>Compte : <b>${esc(AUTH ? AUTH.email : '—')}</b> · état : <b id="syncLine">${esc(({ off: 'Non connecté', loading: 'Chargement…', ok: 'Synchronisé ' + (SYNC.lastOk || ''), pending: 'Modifications à envoyer…', sending: 'Envoi…', error: SYNC.msg || 'Erreur' })[SYNC.status] || '')}</b></div>
+    <div class="bar" style="margin:8px 0">
+      <button class="btn" data-act="syncNow">⬆ Envoyer maintenant</button>
+      <button class="btn" data-act="syncReload">⬇ Recharger depuis le cloud</button>
+      <button class="btn" data-act="signOut">Se déconnecter</button>
+    </div>
+    <p class="muted">Emplacement : <code>/invest/&lt;votre uid&gt;</code>. Les modifications sont envoyées automatiquement (≈ 1,5 s après la dernière) et les données sont chargées à l'ouverture. Aucune donnée n'est conservée sur cet appareil : seule la session de connexion l'est.
+    En cas de conflit (modification depuis un autre appareil), l'application vous demande d'écraser le cloud ou de charger sa version (votre version locale est alors téléchargée en JSON). Vos clés API sont synchronisées avec le reste : protégez la base par des règles de sécurité, par exemple
+    <code>{"rules":{"invest":{"$uid":{".read":"$uid === auth.uid",".write":"$uid === auth.uid"}}}}</code>.</p>
+  </div>`;
+}
+const isEmptyState = () => !S.raw.length && !S.manual.length && !S.divs.length;
+function emptyBanner() {
+  return (SYNC.status === 'error' && SYNC.loaded ? `<div class="warn">⚠ Synchronisation Firebase en erreur : ${esc(SYNC.msg)} — vos modifications sont conservées dans cette page. <button class="btn" data-act="syncNow">Réessayer</button></div>` : '') +
+    (isEmptyState() && TAB !== 'data' && SYNC.loaded ? `<div class="card"><h3>Bienvenue — aucune donnée</h3>Votre compte Firebase ne contient encore aucune donnée. Dans l'onglet « Données &amp; API », <b>importez un export Bitpanda (CSV)</b> ou <b>restaurez une sauvegarde JSON</b> (elle sera envoyée à Firebase).<br><br><button class="btn" data-tab="data">Ouvrir « Données &amp; API »</button></div>` : '');
+}
+window.addEventListener('beforeunload', e => { if (SYNC.dirty || SYNC.busy) { e.preventDefault(); e.returnValue = ''; } });
+window.addEventListener('focus', () => { checkRemote(); });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkRemote(); });
+document.addEventListener('submit', e => { if (e.target && e.target.id === 'loginForm') { e.preventDefault(); doLogin(); } });
+
+/* Remet l'interface (filtres, onglets) à zéro : utilisé après une restauration ou un effacement complet. */
+function resetUI() {
+  Object.assign(UI, { showSold: false, fAsset: '', fType: '', fText: '', fiscalSub: 'calc', fiscalKind: 'crypto', y2086: null, simSt: {}, logs: [], lastImport: null, fRaw: '', rf: {} });
+  TAB = 'portfolio';
+}
+/* Sauvegarde JSON : enveloppe identifiée + données. Les clés API ne sont incluses que si l'utilisateur le confirme. */
+async function exportBackup() {
+  const withKeys = confirm("Inclure vos clés API dans la sauvegarde ?\n\nOK = oui\nAnnuler = non (recommandé si vous partagez le fichier)");
+  const data = JSON.parse(JSON.stringify(S));
+  if (!withKeys) data.keys = { coindesk: '', marketstack: '', unirate: '' };
+  const pack = { app: 'suivi-invest', version: STATE_VERSION, exportedAt: new Date().toISOString(), data };
+  await saveBackupFile('suivi-invest-sauvegarde-' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(pack));
+}
+
+/* ---- Enregistrement de la sauvegarde : le répertoire se choisit à chaque export ----
+   Chrome / Edge : boîte « Enregistrer sous » (File System Access API) -> choix du répertoire ET du nom du fichier ; le navigateur rouvre le
+   dernier répertoire utilisé (option id). Annulation de la boîte : rien n'est écrit. Navigateur non compatible (Firefox, Safari) ou erreur
+   d'écriture : téléchargement classique, la sauvegarde n'est jamais perdue. */
+const FS_SAVE = typeof window !== 'undefined' && typeof window.showSaveFilePicker === 'function';
+try { indexedDB.deleteDatabase('suivi-invest-fs'); } catch (e) { }          // nettoyage : ancien dossier mémorisé par une version précédente
+async function saveBackupFile(name, text) {
+  if (FS_SAVE) {
+    try {
+      const fh = await window.showSaveFilePicker({ suggestedName: name, id: 'suivi-invest', types: [{ description: 'Sauvegarde JSON', accept: { 'application/json': ['.json'] } }] });
+      const w = await fh.createWritable(); await w.write(text); await w.close();
+      toast('Sauvegarde enregistrée : ' + fh.name); return;
+    } catch (e) {
+      if (e && e.name === 'AbortError') { toast('Export annulé.'); return; }
+      toast('Enregistrement direct impossible (' + ((e && (e.message || e.name)) || 'erreur') + ') : téléchargement classique.');
+    }
+  }
+  download(name, text, 'application/json');
+}
+
+/* Restauration : le contenu du fichier REMPLACE entièrement l'état affiché ET les données Firebase (envoi immédiat, sans contrôle de
+   conflit : c'est l'intention de l'utilisateur). Sert aussi à la migration : restaurer l'ancien export JSON l'envoie dans Firebase. */
+async function restoreBackup(text) {
+  let j; try { j = JSON.parse(text); } catch (e) { throw new Error('Fichier JSON illisible.'); }
+  const data = (j && j.app === 'suivi-invest' && j.data) ? j.data : j;          // accepte aussi une sauvegarde « brute »
+  if (!data || !Array.isArray(data.raw)) throw new Error("Fichier de sauvegarde invalide (liste « raw » absente).");
+  if (!SYNC.loaded || !AUTH) throw new Error('Connectez-vous à Firebase avant de restaurer une sauvegarde.');
+  const next = normalizeState(data);
+  clearTimeout(SYNC.timer);
+  await pushState(true, next);                                                   // d'abord Firebase : en cas d'échec, l'état courant reste intact
+  S = next; SYNC.dirty = false; SYNC.ver++; resetUI(); render();
+  SYNC.lastOk = new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); setSync('ok');
+  toast(`Sauvegarde restaurée et envoyée à Firebase : ${S.raw.length} ligne(s) Bitpanda, ${S.manual.length} saisie(s) manuelle(s).`);
+}
+/* Effacement complet : remet l'état vierge dans Firebase (donc sur tous vos appareils). */
+async function wipeAll() {
+  if (!SYNC.loaded || !AUTH) { toast('Connectez-vous à Firebase d\'abord.'); return; }
+  if (!confirm("Effacer TOUTES les données dans Firebase (transactions, supports récupérés, prix, clés API, réglages) ?\n\nL'effacement est répercuté sur TOUS vos appareils.\nPensez à exporter une sauvegarde JSON avant. Continuer ?")) return;
+  const blank = defaultState();
+  try { clearTimeout(SYNC.timer); await pushState(true, blank); } catch (e) { toast('Effacement impossible : ' + e.message); return; }
+  S = blank; SYNC.dirty = false; SYNC.ver++; resetUI(); TAB = 'data'; render(); setSync('ok'); toast('Toutes les données ont été effacées (Firebase).');
+}
+
+/* ---------- formats ---------- */
+const nf = (d) => new Intl.NumberFormat('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const F2 = nf(2);
+const eur = x => (x == null || isNaN(x)) ? '–' : F2.format(x) + ' €';
+const pct = x => (x == null || isNaN(x)) ? '–' : nf(2).format(x * 100) + ' %';
+function qty(x) { if (x == null || isNaN(x)) return '–'; const a = Math.abs(x); return nf(a >= 100 ? 2 : a >= 1 ? 4 : 8).format(x); }
+function px(x) { if (x == null || isNaN(x)) return '–'; const a = Math.abs(x); return nf(a >= 100 ? 2 : a >= 1 ? 3 : a >= 0.01 ? 4 : 6).format(x) + ' €'; }
+const cls = x => x > 0 ? 'pos' : x < 0 ? 'neg' : '';
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const dfmt = ts => ts ? ts.slice(8, 10) + '/' + ts.slice(5, 7) + '/' + ts.slice(0, 4) + ' ' + ts.slice(11, 16) : '';
+const $ = id => document.getElementById(id);
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 4000); }
+function log(m) { UI.logs.push(new Date().toLocaleTimeString('fr-FR') + ' ' + m); if (UI.logs.length > 200) UI.logs.shift(); const el = $('log'); if (el) { el.textContent = UI.logs.join('\n'); el.scrollTop = el.scrollHeight; } }
+
+/* ---------- graphiques canvas ---------- */
+const PAL = ['#d4af37', '#4fc3f7', '#81c784', '#ef9a9a', '#ba68c8', '#ffb74d', '#4db6ac', '#f06292', '#9575cd', '#a1887f', '#90a4ae', '#dce775'];
+function setupCanvas(c) { const r = c.getBoundingClientRect(); const d = window.devicePixelRatio || 1; c.width = r.width * d; c.height = r.height * d; const g = c.getContext('2d'); g.scale(d, d); return { g, w: r.width, h: r.height }; }
+function drawDonut(id, items) {
+  const c = $(id); if (!c) return; const { g, w, h } = setupCanvas(c);
+  const tot = items.reduce((s, i) => s + Math.max(i.v, 0), 0); if (!tot) return;
+  const cx = h / 2, cy = h / 2, R0 = h / 2 - 6, R1 = R0 * 0.58; let a = -Math.PI / 2;
+  items.forEach((it, i) => { const da = Math.max(it.v, 0) / tot * Math.PI * 2; g.beginPath(); g.arc(cx, cy, R0, a, a + da); g.arc(cx, cy, R1, a + da, a, true); g.closePath(); g.fillStyle = PAL[i % PAL.length]; g.fill(); a += da; });
+  g.font = '12px system-ui'; g.textBaseline = 'middle';
+  items.forEach((it, i) => { const y = 14 + i * 18; if (y > h - 6) return; g.fillStyle = PAL[i % PAL.length]; g.fillRect(h + 8, y - 5, 10, 10); g.fillStyle = '#cfd8e3'; g.fillText(it.l + '  ' + (it.v / tot * 100).toFixed(1) + ' %', h + 24, y); });
+}
+function drawLines(id, labels, series) {
+  const c = $(id); if (!c) return; const { g, w, h } = setupCanvas(c);
+  const m = { l: 62, r: 12, t: 12, b: 28 }; let max = 0; series.forEach(s => s.d.forEach(v => { if (v > max) max = v; })); if (!max) return;
+  g.strokeStyle = '#2a3a55'; g.fillStyle = '#8fa1b8'; g.font = '11px system-ui'; g.textAlign = 'right';
+  for (let i = 0; i <= 4; i++) { const y = m.t + (h - m.t - m.b) * (1 - i / 4); g.beginPath(); g.moveTo(m.l, y); g.lineTo(w - m.r, y); g.stroke(); g.fillText(Math.round(max * i / 4).toLocaleString('fr-FR'), m.l - 6, y + 4); }
+  g.textAlign = 'center'; labels.forEach((l, i) => { const x = m.l + (w - m.l - m.r) * i / (labels.length - 1 || 1); g.fillText(l, x, h - 8); });
+  series.forEach((s, k) => { g.beginPath(); g.strokeStyle = s.c || PAL[k % PAL.length]; g.lineWidth = s.w || 2; s.d.forEach((v, i) => { const x = m.l + (w - m.l - m.r) * i / (s.d.length - 1 || 1), y = m.t + (h - m.t - m.b) * (1 - v / max); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); });
+  g.textAlign = 'left'; series.forEach((s, k) => { g.fillStyle = s.c || PAL[k % PAL.length]; g.fillRect(m.l + 8 + k * 110, m.t + 2, 10, 3); g.fillText(s.n, m.l + 22 + k * 110, m.t + 8); });
+}
+
+/* ---------- rendu ---------- */
+const TABS = [['portfolio', 'Portfolio'], ['transactions', 'Transactions'], ['staking', 'Staking'], ['fiscal', 'Plus-values (fiscal)'], ['sim', 'Simulations'], ['simstake', 'Simu Staking'], ['dividendes', 'Dividendes'], ['data', 'Données & API']];
+function render() {
+  R = compute(S);
+  $('tabs').innerHTML = TABS.map(([k, l]) => `<button class="tab ${k === TAB ? 'on' : ''}" data-tab="${k}">${l}</button>`).join('');
+  const v = $('view');
+  v.innerHTML = emptyBanner() + ({ portfolio: vPortfolio, transactions: vTransactions, staking: vStaking, fiscal: vFiscal, sim: vSim, simstake: vSimStake, dividendes: vDivs, data: vData })[TAB]();
+  after();
+}
+function kpi(l, v, c, sub) { return `<div class="kpi"><div class="kl">${l}</div><div class="kv ${c || ''}">${v}</div>${sub ? `<div class="ks">${sub}</div>` : ''}</div>`; }
+
+function vPortfolio() {
+  const T = R.totals, spot = S.spot || {};
+  let rows = R.pf.filter(p => UI.showSold ? true : p.C > 1e-9).sort((a, b) => b.H - a.H);
+  const capital = T.D4 + T.D6, gain = T.sumP + T.D6, totCost = rows.reduce((s, p) => s + p.H, 0);
+  let totVal = 0, haveSpot = false;
+  rows.forEach(p => { const sp = spot[p.name]; if (sp != null) { haveSpot = true; totVal += sp * p.F; } else totVal += NaN; });
+  const spotAll = rows.length && rows.every(p => spot[p.name] != null);
+  setTimeout(() => drawDonut('donut', rows.map(p => ({ l: p.name, v: p.H }))), 0);
+  return `
+  <div class="kpis">
+    ${kpi('Supports', rows.length)}
+    ${kpi('Capital investi', eur(capital), '', 'Dépôts − retraits + récompenses')}
+    ${kpi('Total dépôts', eur(T.D4))}
+    ${kpi('Total ventes', eur(T.D5))}
+    ${kpi('Valeur portfolio (coût)', eur(totCost), '', 'Σ coût d\'acquisition')}
+    ${kpi('Total gain / perte réalisé', eur(gain), cls(gain))}
+    ${kpi('Dividendes', eur(R.divTotal))}
+    ${kpi('+/- value après impôt', eur(T.K4), cls(T.K4), 'Voir onglet Plus-values')}
+    ${haveSpot ? kpi('Valeur actuelle', spotAll ? eur(totVal) : eur(rows.reduce((s, p) => s + (spot[p.name] != null ? spot[p.name] * p.F : 0), 0)) + ' *', '', S.spotTs ? 'Prix du ' + esc(S.spotTs) : '') : ''}
+    ${haveSpot && spotAll ? kpi('+/- value latente', eur(totVal - totCost), cls(totVal - totCost)) : ''}
+  </div>
+  <div class="bar">
+    <label>PFU <input type="number" step="0.01" id="pfu" value="${S.pfu}" class="sm"></label>
+    <label>Rendement cible <input type="number" step="0.01" id="target" value="${S.target}" class="sm"></label>
+    <label><input type="checkbox" id="showSold" ${UI.showSold ? 'checked' : ''}> Afficher les positions soldées</label>
+    <button class="btn" data-act="spot">⟳ Actualiser les prix actuels</button>
+  </div>
+  <div class="card"><canvas id="donut" height="190" style="width:100%;height:190px"></canvas></div>
+  <div class="tw"><table class="t">
+    <thead>
+      <tr><th rowspan="2">Support</th><th rowspan="2">Quantité</th><th rowspan="2">Prix moyen</th><th rowspan="2">Staking cumulé</th><th rowspan="2">Qté + staking</th><th rowspan="2">Prix moyen + staking</th><th rowspan="2">Coût total</th>
+      ${haveSpot ? '<th rowspan="2">Prix actuel</th><th rowspan="2">Valeur actuelle</th><th rowspan="2">+/- latente</th>' : ''}
+      <th colspan="2">Prix « no loss »</th><th colspan="3">Swap (cible)</th><th colspan="3">Vente (cible, après PFU)</th></tr>
+      <tr><th>Dern. vente totale</th><th>Depuis toujours</th><th>Prix cible</th><th>Plus-value</th><th>Portfolio cible</th><th>Prix cible</th><th>Plus-value nette</th><th>Portfolio cible</th></tr>
+    </thead><tbody>
+    ${rows.map(p => { const sp = spot[p.name]; const val = sp != null ? sp * p.F : null; return `<tr>
+      <td class="l"><b>${esc(p.name)}</b></td><td>${qty(p.C)}</td><td>${px(p.D)}</td><td>${qty(p.E)}</td><td>${qty(p.F)}</td><td>${px(p.G)}</td><td>${eur(p.H)}</td>
+      ${haveSpot ? `<td>${sp != null ? px(sp) : '–'}</td><td>${eur(val)}</td><td class="${cls(val - p.H)}">${val != null ? eur(val - p.H) : '–'}</td>` : ''}
+      <td>${p.noLossLast === 999999 ? '–' : px(p.noLossLast)}</td><td>${px(p.noLossFull)}</td>
+      <td>${px(p.swapPrice)}</td><td>${eur(p.swapGain)}</td><td>${eur(p.swapPf)}</td>
+      <td>${px(p.sellPrice)}</td><td>${eur(p.sellGain)}</td><td>${eur(p.sellPf)}</td></tr>`; }).join('')}
+    </tbody></table></div>
+  <p class="note">Prix cible swap = (1 + rendement cible) × prix moyen. Prix cible vente = prix permettant d'obtenir le rendement cible <i>après</i> PFU. « No loss » : prix de revente à partir duquel le capital net encore investi est récupéré.</p>`;
+}
+
+function filteredTx() {
+  let a = R.tx.slice().reverse();
+  if (UI.fAsset) a = a.filter(t => t.asset === UI.fAsset);
+  if (UI.fType) a = a.filter(t => t.type === UI.fType);
+  if (UI.fText) { const q = lc(UI.fText); a = a.filter(t => lc(t.asset + ' ' + t.id + ' ' + t.ts).includes(q)); }
+  return a;
+}
+function vTransactions() {
+  const T = R.totals, a = filteredTx(), assets = [...new Set(R.tx.map(t => t.asset))].sort();
+  const opt = (arr, cur) => arr.map(x => `<option ${x === cur ? 'selected' : ''}>${esc(x)}</option>`).join('');
+  return `
+  <div class="kpis">
+    ${kpi('Total dépôt', eur(T.D4))}${kpi('Total vente', eur(T.D5))}${kpi('Total récompenses', eur(T.D6))}
+    ${kpi('+/- value avant impôt', eur(T.H4), cls(T.H4), 'Plus-values imposables (col. Y)')}${kpi('+/- value après impôt', eur(T.K4), cls(T.K4))}
+    ${kpi('Rendement moyen swap', pct(T.H5), cls(T.H5))}${kpi('Rendement moyen vente', pct(T.H6), cls(T.H6))}
+  </div>
+  ${R.missing.length ? `<div class="warn">⚠ ${new Set(R.missing.map(m => m.ts)).size} date(s) de cession crypto sans prix complet : la plus-value imposable est incomplète. Voir l'onglet « Plus-values (fiscal) ».</div>` : ''}
+  <div class="bar">
+    <label>Support <select id="fAsset"><option value="">(tous)</option>${opt(assets, UI.fAsset)}</select></label>
+    <label>Transaction <select id="fType"><option value="">(toutes)</option>${opt(TYPES, UI.fType)}</select></label>
+    <label>Recherche <input id="fText" value="${esc(UI.fText)}" placeholder="ID, date…"></label>
+    <span class="muted">${a.length} ligne(s)</span>
+  </div>
+  <div class="tw tall"><table class="t dense">
+  <thead><tr><th>Support</th><th>Date</th><th>Transaction</th><th>Nb parts</th><th>Prix total</th><th>Prix part</th><th>Total part</th><th>Récomp. staking</th><th>Total part + staking</th><th>Total fiat</th><th>Prix moyen</th><th>Total fiat v2</th><th>Prix moyen v2 (hors staking)</th><th>Prix moyen v2 + staking</th><th>+/- value op.</th><th>Rend. op.</th><th>Nature fiscale</th><th>Base acq. crypto</th><th>Valeur portfolio</th><th>Plus-value imposable</th><th></th></tr></thead>
+  <tbody>${a.slice(0, 600).map(t => `<tr>
+    <td class="l">${esc(t.asset)}</td><td class="nw">${dfmt(t.ts)}</td>
+    <td><select data-over="${esc(t.id)}" class="${t.type !== t.auto ? 'chg' : ''}">${TYPES.map(x => `<option ${x === t.type ? 'selected' : ''}>${x}</option>`).join('')}</select></td>
+    <td>${qty(t.F)}</td><td>${eur(t.G)}</td><td>${px(t.F ? t.G / t.F : 0)}</td><td>${qty(t.I)}</td><td>${qty(t.J)}</td><td>${qty(t.K)}</td>
+    <td>${eur(t.L)}</td><td>${px(t.M)}</td><td>${eur(t.N)}</td><td>${px(t.O)}</td><td>${px(t.Ok)}</td>
+    <td class="${cls(t.P)}">${t.P ? eur(t.P) : ''}</td><td class="${cls(t.Q)}">${t.Q ? pct(t.Q) : ''}</td>
+    <td>${esc(t.V)}</td><td>${t.cls === 'Crypto' ? eur(t.W) : ''}</td><td>${t.X ? eur(t.X) : ''}</td>
+    <td class="${cls(t.Y)}">${t.Yinc ? '<span class="neg">prix manquant</span>' : (t.Y ? eur(t.Y) : '')}</td>
+    <td>${t.src === 'manuel' ? `<button class="x" data-act="delManual" data-id="${esc(t.id)}" title="Supprimer">✕</button>` : ''}</td></tr>`).join('')}
+  </tbody></table></div>
+  ${a.length > 600 ? '<p class="note">Affichage limité aux 600 lignes les plus récentes — utilisez les filtres.</p>' : ''}
+  <p class="note">Le type de chaque ligne est proposé automatiquement (achat / vente / swap détectés à partir de l'export Bitpanda). Un type modifié à la main est surligné ; la correction est conservée lors des prochains imports.</p>`;
+}
+
+function vStaking() {
+  const per = R.per, names = Object.keys(per).sort();
+  const all = []; names.forEach(n => per[n].forEach(r => all.push(r)));
+  all.sort((a, b) => a.ts < b.ts ? 1 : -1);
+  const f = UI.fAsset && per[UI.fAsset] ? all.filter(r => r.asset === UI.fAsset) : all;
+  const lastPer = {}; names.forEach(n => { lastPer[n] = per[n][per[n].length - 1]; });
+  return `
+  <div class="kpis">${kpi('Récompenses', all.length)}${names.map(n => kpi(esc(n), qty(totalRewards(per, n)), '', per[n].length + ' versements')).join('')}</div>
+  <div class="bar"><label>Support <select id="fAsset"><option value="">(tous)</option>${names.map(n => `<option ${n === UI.fAsset ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></label></div>
+  <div class="tw tall"><table class="t dense"><thead><tr><th>Support</th><th>Date</th><th>Parts reçues</th><th>Total gagné</th></tr></thead>
+  <tbody>${f.slice(0, 800).map(r => `<tr><td class="l">${esc(r.asset)}</td><td class="nw">${dfmt(r.ts)}</td><td>${qty(r.amt)}</td><td>${qty(r.cum)}</td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ----- fiscal ----- */
+/* ===== SOUS-ONGLET « FORMULAIRE 2086 » (rattaché à Plus-values (fiscal)) ===== */
+
+function f86() {
+  S.f2086 = S.f2086 || {};
+  const F = S.f2086;
+  F.ident = F.ident || { nom: '', prenoms: '', num: '', rue: '', cp: '', ville: '' };
+  F.fee = F.fee || {}; F.soulte = F.soulte || {}; F.prior = F.prior || {}; F.interp = F.interp || { cession: 0, pv: 0 };
+  return F;
+}
+/* Calcul des lignes du formulaire pour TOUTES les cessions (chaînage des fractions de capital initial, ligne 221) */
+function f86Calc() {
+  const F = f86();
+  const sales = R.tx.filter(t => t.V === 'Vente' && t.cls === 'Crypto');
+  let frac = 0; const out = [];
+  sales.forEach(t => {
+    const fee = +F.fee[t.id] || 0, soulte = +F.soulte[t.id] || 0, prior = +F.prior[t.id] || 0;
+    const l212 = t.X, l213 = t.G, l215 = l213 - fee, l217 = l213 + soulte, l218 = l213 - fee + soulte;
+    const l220 = t.AcqPrev, l221 = frac, l223 = l220 - l221 - prior;
+    const ok = !t.Yinc && l212 > 0;
+    const fr = ok ? l223 * (l217 / l212) : 0, pv = ok ? l218 - fr : 0;
+    out.push({ t, fee, soulte, prior, l212, l213, l215, l217, l218, l220, l221, l223, pv, ok });
+    frac += fr;
+  });
+  return out;
+}
+function f86Changed(el) {
+  const F = f86(), k = el.dataset.f86, v = el.value;
+  if (k.startsWith('ident.')) F.ident[k.slice(6)] = v.trim();
+  else if (k === 'interp.cession') F.interp.cession = parseFloat(v) || 0;
+  else if (k === 'interp.pv') F.interp.pv = parseFloat(v) || 0;
+  else { const [kind, id] = k.split(':'); (F[kind])[id] = v === '' ? 0 : parseFloat(v) || 0; }
+  save(); render();
+}
+
+function vFiscalNav() {
+  const sub = UI.fiscalSub || 'calc';
+  return `<div class="subtabs noprint"><button class="stab ${sub === 'calc' ? 'on' : ''}" data-sub="calc">Calcul des cessions</button><button class="stab ${sub === 'f2086' ? 'on' : ''}" data-sub="f2086">Formulaire 2086 (CERFA)</button></div>`;
+}
+function vFiscal() { return vFiscalNav() + ((UI.fiscalSub === 'f2086') ? vForm2086() : vFiscalCalc()); }
+
+function vForm2086() {
+  const F = f86(), all = f86Calc();
+  const years = [...new Set(all.map(c => c.t.ts.slice(0, 4)))].sort();
+  const year = UI.y2086 || (years.includes('2025') ? '2025' : (years[years.length - 1] || '2025'));
+  const cs = all.filter(c => c.t.ts.startsWith(year));
+  const f2 = x => F2.format(x);
+  const blocks = []; for (let i = 0; i < cs.length; i += 5) blocks.push(cs.slice(i, i + 5));
+  if (!blocks.length) blocks.push([]);
+  const inp = (key, val, ph) => `<input class="fi" type="number" step="0.01" data-f86="${esc(key)}" value="${val ? val : ''}" placeholder="${ph || '0,00'}">`;
+  const cell = (arr, f) => [0, 1, 2, 3, 4].map(i => `<div class="cc">${arr[i] ? f(arr[i]) : ''}</div>`).join('');
+  const line = (n, lab, arr, f, cl) => `<div class="cl ${cl || ''}"><div class="cn">${n}</div><div class="cb">${lab}</div>${cell(arr, f)}</div>`;
+
+  const sumP = cs.reduce((s, c) => s + c.l218, 0), sumPV = cs.reduce((s, c) => s + c.pv, 0), incompl = cs.filter(c => !c.ok).length;
+  const q = F.interp;
+  const l51 = sumP + (+q.cession || 0), l52 = sumPV + (+q.pv || 0);
+  const exo = l51 <= 305;
+  const id = F.ident;
+
+  const blockHtml = blocks.map((b, bi) => `
+    <div class="paper-sec">${blocks.length > 1 ? `<div class="exemplaire">Exemplaire ${bi + 1} / ${blocks.length} — cessions ${bi * 5 + 1} à ${bi * 5 + b.length}</div>` : ''}
+    <div class="cl head"><div class="cn"></div><div class="cb"></div>${[1, 2, 3, 4, 5].map(i => `<div class="cc"><b>Cession ${bi * 5 + i}</b></div>`).join('')}</div>
+    ${line('211', 'Date de la cession', b, c => `<span class="nw">${dfmt(c.t.ts).slice(0, 10)}</span><small>${dfmt(c.t.ts).slice(11)}</small>`)}
+    ${line('212', 'Valeur globale du portefeuille au moment de la cession', b, c => c.ok ? f2(c.l212) : '<span class="neg">prix manquants</span>')}
+    <div class="sub">Détermination du prix de cession</div>
+    ${line('', '<i>Support cédé</i>', b, c => `<small>${esc(c.t.asset)}</small>`, 'aux')}
+    ${line('213', 'Prix de cession', b, c => f2(c.l213))}
+    ${line('214', 'Frais de cession', b, c => inp('fee:' + c.t.id, c.fee))}
+    ${line('215', 'Prix de cession net des frais (l. 213 – l. 214)', b, c => f2(c.l215))}
+    ${line('216', 'Soulte reçue (+) ou versée (−) lors de la cession', b, c => inp('soulte:' + c.t.id, c.soulte))}
+    ${line('217', 'Prix de cession net des soultes (l. 213 ± l. 216)', b, c => f2(c.l217))}
+    ${line('218', 'Prix de cession net des frais et soultes (l. 213 – l. 214 ± l. 216)', b, c => `<b>${f2(c.l218)}</b>`)}
+    <div class="sub">Détermination du prix total d'acquisition du portefeuille d'actifs numériques</div>
+    ${line('220', 'Prix total d\'acquisition', b, c => f2(c.l220))}
+    ${line('221', 'Fractions de capital initial contenues dans le prix total d\'acquisition', b, c => f2(c.l221))}
+    ${line('222', 'Soultes reçues en cas d\'échanges antérieurs à la cession', b, c => inp('prior:' + c.t.id, c.prior))}
+    ${line('223', 'Prix total d\'acquisition net (l. 220 – l. 221 – l. 222)', b, c => `<b>${f2(c.l223)}</b>`)}
+    ${line('', 'Plus-values et moins-values<br><small>l. 218 – [l. 223 × (l. 217 / l. 212)]</small>', b, c => c.ok ? `<b class="${cls(c.pv)}">${c.pv >= 0 ? '+' : '−'} ${f2(Math.abs(c.pv))}</b>` : '–', 'pv')}
+    </div>`).join('');
+
+  return `
+  <div class="bar noprint">
+    <label>Année de cession <select id="y2086">${(years.length ? years : [year]).map(y => `<option ${y === year ? 'selected' : ''}>${y}</option>`).join('')}</select></label>
+    <button class="btn" onclick="window.print()">🖨 Imprimer / enregistrer en PDF</button>
+    <span class="muted">Préremplie à partir des cessions retenues de l'onglet « Calcul des cessions » ; les champs blancs sont modifiables (frais, soultes).</span>
+  </div>
+  ${R.missing.length ? `<div class="warn noprint">⚠ Des prix manquent pour certaines dates de cession : les lignes concernées sont incomplètes. Complétez-les dans « Calcul des cessions ».</div>` : ''}
+  <div class="paper">
+    <div class="p-head"><div><div class="rf">RÉPUBLIQUE<br>FRANÇAISE</div></div><div class="p-title">Déclaration des plus ou moins-values réalisées en ${year}<br>suite à des cessions d'actifs numériques et droits assimilés<br><small>(article 150 VH bis du CGI)</small></div><div class="cerfa"><i>cerfa</i><br><small>n° 2086 · 16043*07</small></div></div>
+
+    <div class="p-box"><div class="p-h1">1 Votre nom et votre adresse</div>
+      <div class="idr"><b>Nom</b> <input class="fi wide" data-f86="ident.nom" value="${esc(id.nom)}"></div>
+      <div class="idr"><b>Prénoms</b> <input class="fi wide" data-f86="ident.prenoms" value="${esc(id.prenoms)}"></div>
+      <div class="idr"><b>Adresse</b> Numéro : <input class="fi" data-f86="ident.num" value="${esc(id.num)}" style="width:70px"> Rue : <input class="fi" data-f86="ident.rue" value="${esc(id.rue)}" style="width:260px"></div>
+      <div class="idr"><b></b> Code postal : <input class="fi" data-f86="ident.cp" value="${esc(id.cp)}" style="width:90px"> Ville : <input class="fi" data-f86="ident.ville" value="${esc(id.ville)}" style="width:200px"></div>
+    </div>
+
+    <div class="p-h2"><span>2</span> Plus-values ou moins-values réalisées directement</div>
+    <div class="p-h3"><span>21</span> Déclarant 1</div>
+    <div class="idr s"><span class="cn">210</span> Identification : <b>${esc(id.prenoms)} ${esc(id.nom)}</b></div>
+    ${blockHtml}
+    <div class="cl tot"><div class="cn">224</div><div class="cb"><b>Plus-value ou moins-value globale du déclarant 1</b></div><div class="cc big"><b class="${cls(sumPV)}">${sumPV >= 0 ? '+' : '−'} ${f2(Math.abs(sumPV))}</b></div></div>
+
+    <div class="p-h2 mt"><span>5</span> Récapitulatif au niveau du foyer fiscal</div>
+    <div class="cl"><div class="cn">413</div><div class="cb">Total des quotes-parts de prix de cession (personnes interposées) <small>— néant si vous avez cédé directement sur Bitpanda</small></div><div class="cc">${inp('interp.cession', q.cession)}</div></div>
+    <div class="cl"><div class="cn">415</div><div class="cb">Total des quotes-parts de plus- et moins-values (personnes interposées)</div><div class="cc">${inp('interp.pv', q.pv)}</div></div>
+    <div class="cl tot"><div class="cn">51</div><div class="cb"><b>Total des prix de cession réalisés au niveau du foyer fiscal</b><br><small>l. 218 + l. 258 + l. 318 + l. 413 + l. 423 + l. 433 (Déclarant 2 et personne à charge : néant)</small></div><div class="cc big"><b>${f2(l51)}</b></div></div>
+    <div class="${exo ? 'ok' : 'warn'} verdict">${exo ? '✔ Total ≤ 305 € : vos cessions sont <b>exonérées</b> (les lignes suivantes ne sont pas à reporter).' : 'Total &gt; 305 € : vos cessions sont <b>imposables</b>, dès le premier euro de plus-value.'}</div>
+    <div class="cl tot"><div class="cn">52</div><div class="cb"><b>Total des plus-values et moins-values réalisées au niveau du foyer fiscal</b><br><small>l. 224 + l. 264 + l. 324 + l. 415 + l. 425 + l. 435 — à reporter ${l52 >= 0 ? 'ligne <b>3AN</b>' : 'ligne <b>3BN</b>'} de la 2042 C ${l52 >= 0 ? '(plus-value globale)' : '(moins-value globale)'} ; case 3CN si option pour le barème progressif</small></div><div class="cc big"><b class="${cls(l52)}">${l52 >= 0 ? '+' : '−'} ${f2(Math.abs(l52))}</b></div></div>
+    ${!exo && l52 > 0 ? `<p class="note2">Estimation au PFU de ${pct(S.pfu)} (12,8 % d'impôt sur le revenu + 17,2 % de prélèvements sociaux) : <b>${f2(l52 * S.pfu)} €</b>. Indicatif — non reporté sur le formulaire.</p>` : ''}
+    <p class="note2">Déclarant 2, personne à charge et personnes interposées (sections 25, 30, 4) : non utilisés ici. Les cessions d'actions ne relèvent pas de la 2086 et sont exclues.</p>
+  </div>
+
+  ${incompl ? `<div class="warn noprint">${incompl} cession(s) sans prix complet.</div>` : ''}`;
+}
+
+function vFiscalCalc() {
+  const T = R.totals, dates = R.cryptoSaleDates, sales = R.tx.filter(t => t.V === 'Vente');
+  const typeOf = n => assetInfo(n).type;
+  const miss = new Set(R.missing.map(m => m.ts));
+  const blocks = dates.map(ts => {
+    const assets = Object.keys(R.hist).filter(a => typeOf(a) === 'Crypto').map(a => ({ a, q: R.amountAt(a, ts) })).filter(x => x.q > 1e-9).sort((x, y) => x.a < y.a ? -1 : 1);
+    let tot = 0; assets.forEach(x => { x.p = S.prices[x.a + '|' + ts]; x.v = x.p > 0 ? x.p * x.q : 0; tot += x.v; });
+    const soldHere = sales.filter(t => t.ts === ts && t.cls === 'Crypto');
+    return `<details ${miss.has(ts) ? 'open' : ''}><summary><b>${dfmt(ts)}</b> — cession : ${soldHere.map(t => esc(t.asset) + ' ' + eur(t.G)).join(', ')} — valeur globale du portefeuille : <b>${eur(tot)}</b> ${miss.has(ts) ? '<span class="neg">· prix manquants</span>' : ''}</summary>
+      <table class="t dense"><thead><tr><th>Crypto</th><th>Quantité détenue (juste avant)</th><th>Prix (€)</th><th>Valeur</th></tr></thead><tbody>
+      ${assets.map(x => `<tr><td class="l">${esc(x.a)}</td><td>${qty(x.q)}</td><td><input class="px ${x.p > 0 ? '' : 'bad'}" type="number" step="any" data-price="${esc(x.a + '|' + ts)}" value="${x.p > 0 ? x.p : ''}" placeholder="prix"></td><td>${eur(x.v)}</td></tr>`).join('')}
+      </tbody></table></details>`;
+  }).join('');
+  /* --- Affichage séparé : crypto-actifs / actions (aucun calcul modifié : simples filtres et sommes d'affichage) --- */
+  const kind = UI.fiscalKind === 'stock' ? 'stock' : 'crypto';
+  const sC = sales.filter(t => t.cls === 'Crypto'), sS = sales.filter(t => t.cls !== 'Crypto');
+  const sumY = a => a.reduce((s, t) => s + t.Y, 0), sumG = a => a.reduce((s, t) => s + t.G, 0);
+  const pill = (k, label, a) => `<button class="stab ${kind === k ? 'on' : ''}" data-kind="${k}">${label} · ${a.length} cession(s) · ${eur(sumY(a))}</button>`;
+  const totRow = (a, cols) => `<tr class="tot"><td class="l" colspan="${cols}">Total (${a.length})</td><td>${eur(sumG(a))}</td>${kind === 'crypto' ? '<td></td><td></td>' : '<td>' + eur(sumG(a) - sumY(a)) + '</td>'}<td class="${cls(sumY(a))}">${eur(sumY(a))}</td></tr>`;
+  const head = `
+  <div class="kpis">${kpi('Plus-values imposables (avant impôt)', eur(T.H4), cls(T.H4), 'Crypto + actions')}${kpi('Après PFU ' + pct(S.pfu), eur(T.K4), cls(T.K4))}${kpi('dont crypto-actifs (2086)', eur(sumY(sC)), cls(sumY(sC)), sC.length + ' cession(s)')}${kpi('dont actions', eur(sumY(sS)), cls(sumY(sS)), sS.length + ' cession(s)')}${kpi('Prix manquants', miss.size ? miss.size + ' date(s)' : 'aucun', miss.size ? 'neg' : 'pos')}</div>
+  <div class="subtabs">${pill('crypto', 'Crypto-actifs', sC)}${pill('stock', 'Actions', sS)}</div>`;
+
+  if (kind === 'stock') return head + `
+  <div class="card"><b>Cessions d'actions</b><br>
+  Plus-value = prix de cession − prix de revient moyen pondéré de la quantité cédée. Ces cessions ne figurent pas sur le formulaire 2086 (réservé aux actifs numériques) ; leur régime fiscal est à vérifier séparément.</div>
+  <h3>Cessions retenues — actions</h3>
+  <div class="tw"><table class="t dense"><thead><tr><th>Date</th><th>Support</th><th>Prix de cession</th><th>Prix de revient de la quantité cédée</th><th>Plus-value</th></tr></thead><tbody>
+  ${sS.slice().reverse().map(t => `<tr><td class="nw">${dfmt(t.ts)}</td><td class="l">${esc(t.asset)}</td><td>${eur(t.G)}</td><td>${eur(t.G - t.Y)}</td><td class="${cls(t.Y)}">${eur(t.Y)}</td></tr>`).join('') || '<tr><td colspan="5" class="muted">Aucune cession d\'action.</td></tr>'}
+  ${sS.length ? totRow(sS, 2) : ''}
+  </tbody></table></div>`;
+
+  return head + `
+  <div class="bar"><button class="btn" data-act="fetchHist">⟳ Récupérer les prix manquants (API)</button><span class="muted">Les prix saisis ou récupérés sont mémorisés dans Firebase.</span></div>
+  <div class="card"><b>Méthode (cessions d'actifs numériques, art. 150 VH bis)</b><br>
+  Plus-value = prix de cession − (prix total d'acquisition du portefeuille × prix de cession ÷ valeur globale du portefeuille <i>immédiatement avant</i> la cession).<br>
+  Une cession est taxable lorsqu'une crypto est vendue contre des euros ou contre un actif non crypto (ex. action) ; un swap crypto ↔ crypto est neutre.</div>
+  <h3>Cessions retenues — crypto-actifs</h3>
+  <div class="tw"><table class="t dense"><thead><tr><th>Date</th><th>Support</th><th>Prix de cession</th><th>Base d'acquisition avant</th><th>Valeur globale</th><th>Plus-value</th></tr></thead><tbody>
+  ${sC.slice().reverse().map(t => `<tr><td class="nw">${dfmt(t.ts)}</td><td class="l">${esc(t.asset)}</td><td>${eur(t.G)}</td><td>${eur(t.Wprev)}</td><td>${eur(t.X)}</td><td class="${cls(t.Y)}">${t.Yinc ? '<span class="neg">prix manquant</span>' : eur(t.Y)}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">Aucune cession crypto taxable.</td></tr>'}
+  ${sC.length ? `<tr class="tot"><td class="l" colspan="2">Total (${sC.length})</td><td>${eur(sumG(sC))}</td><td></td><td></td><td class="${cls(sumY(sC))}">${eur(sumY(sC))}</td></tr>` : ''}
+  </tbody></table></div>
+  <h3>Valeur du portefeuille crypto à chaque date de cession</h3>${blocks || '<p class="muted">Aucune cession crypto taxable.</p>'}`;
+}
+
+/* ----- simulations ----- */
+/* ===== ONGLET SIMULATION : prix actuel automatique + frais Bitpanda ===== */
+const SIM_FEE_DEFAULT = 0.0025;            // 0,25 % : taux observé sur vos achats récents (colonne « Fee percent » de l'export)
+UI.simSt = UI.simSt || {};                 // statut de la récupération de prix par ligne (non sauvegardé)
+function simFee() { const f = parseFloat(S.simFee); return isNaN(f) ? SIM_FEE_DEFAULT : Math.min(Math.max(f, 0), 0.5); }
+
+/* Conversion montant -> parts, frais compris.
+   Achat / SwapT : « prix total » = montant PAYÉ, frais inclus. Les frais sont prélevés dans ce montant :
+                   net investi = total / (1 + taux) ; parts = net / prix. (0,25 % de 50 € -> 0,12 € de frais, comme Bitpanda)
+   Vente / SwapF : « prix total » = montant NET reçu. Parts à vendre = net / (prix × (1 − taux)). */
+function simParts(type, total, price, rate) {
+  const sell = (type === 'Vente' || type === 'SwapF');
+  total = +total || 0; price = +price || 0;
+  if (!(price > 0) || !(total > 0)) return { parts: 0, feeEur: 0, net: total };
+  if (!sell) { const net = total / (1 + rate); return { parts: net / price, feeEur: total - net, net }; }
+  const parts = total / ((1 - rate) * price);
+  return { parts, feeEur: parts * price * rate, net: total };
+}
+
+/* Prix actuel (€) d'un support : CryptoCompare -> CoinGecko pour les cryptos ; MarketStack (+ UniRate) pour les actions. */
+async function simSpotPrice(name) {
+  await ensureSupports([name]);                         // identifiants récupérés auprès des sites si le support n'a jamais été résolu
+  const m = assetInfo(name);
+  if (m.type === 'Stock') {
+    if (!S.keys.marketstack || !m.ms) throw new Error('clé MarketStack ou symbole manquant');
+    const j = await getJSON(`https://api.marketstack.com/v1/eod/latest?access_key=${encodeURIComponent(S.keys.marketstack)}&symbols=${encodeURIComponent(m.ms)}`);
+    const c = j.data && j.data[0] && j.data[0].close; if (!(c > 0)) throw new Error('pas de cours');
+    return c * (/\.PA$/i.test(m.ms) ? 1 : await fxUsdEur(new Date().toISOString().slice(0, 10)));
+  }
+  if (m.cc) {
+    try {
+      const j = await getJSON(`https://min-api.cryptocompare.com/data/price?fsym=${encodeURIComponent(m.cc)}&tsyms=EUR` + (S.keys.coindesk ? '&api_key=' + encodeURIComponent(S.keys.coindesk) : ''));
+      if (j.EUR > 0) return j.EUR;
+    } catch (e) { /* repli sur CoinGecko */ }
+  }
+  if (m.cg) {
+    const j = await getJSON(`https://api.coingecko.com/api/v3/simple/price?ids=${encodeURIComponent(m.cg)}&vs_currencies=eur`);
+    const v = j[m.cg] && j[m.cg].eur; if (v > 0) return v;
+  }
+  throw new Error('aucune source de prix');
+}
+async function simFetchPrice(i, quiet) {
+  const x = S.sims[i]; if (!x || !x.asset) return;
+  UI.simSt[i] = '⟳ récupération…'; if (!quiet) render();
+  try {
+    const p = await simSpotPrice(x.asset);
+    if (!S.sims[i] || S.sims[i].asset !== x.asset) return;            // la ligne a changé entre-temps
+    x.price = p; x.autoPx = true; UI.simSt[i] = 'prix du ' + new Date().toLocaleString('fr-FR'); save();
+  } catch (e) { UI.simSt[i] = '✗ ' + e.message; }
+  if (!quiet) render();
+}
+async function simRefreshAll() {
+  for (let i = 0; i < S.sims.length; i++) { await simFetchPrice(i, true); await sleep(300); }
+  render();
+}
+/* Modification d'un champ d'une ligne de simulation (appelée par le gestionnaire « change ») */
+function simFieldChanged(el) {
+  const i = +el.dataset.sim, f = el.dataset.f, x = S.sims[i]; if (!x) return;
+  x[f] = el.type === 'number' ? (el.value === '' ? '' : parseFloat(el.value)) : el.value;
+  if (f === 'price') { x.autoPx = false; UI.simSt[i] = 'prix saisi à la main'; }
+  save(); render();
+  if (f === 'asset') { x.price = ''; x.autoPx = false; save(); simFetchPrice(i); }   // nouveau support -> nouveau prix
+}
+
+function vSim() {
+  const T = R.totals, pf = {}; R.pf.forEach(p => pf[p.name] = p);
+  const names = R.pf.filter(p => p.C > 1e-9).map(p => p.name).sort();
+  const t = S.simTarget, pfu = S.simPfu, rate = simFee();
+  const capital = (S.sims.reduce((s, x) => s + ((x.type === 'Achat' || x.type === 'SwapT') ? (+x.fiat || 0) : 0), 0)) + T.D4 + T.D6;
+  const rows = S.sims.map((x, i) => {
+    const p = pf[x.asset]; if (!p) return `<tr><td colspan="18" class="neg">Support inconnu</td><td><button class="x" data-act="delSim" data-i="${i}">✕</button></td></tr>`;
+    const sell = x.type === 'Vente' || x.type === 'SwapF', sg = sell ? -1 : 1;
+    const tot = +x.fiat || 0, E = +x.price || 0;
+    const c = simParts(x.type, tot, E, rate), G = c.parts;
+    const H = p.C + sg * G, I = p.F + sg * G;
+    const J = sell ? p.H * (1 - (p.F ? Math.min(G, p.F) / p.F : 0)) : p.H + tot;      // coût : achat = montant payé (frais inclus) ; vente = prorata des parts vendues
+    const K = I > 0 ? J / I : 0, L = p.G ? (K - p.G) / p.G : 0;
+    const Mx = (1 + t) * K, N = Mx * I - K * I, O = ((1 + t - pfu) * K) / (1 - pfu), P = (O * I - K * I) * (1 - pfu), Q = N + J;
+    return `<tr>
+      <td><select data-sim="${i}" data-f="asset">${names.map(n => `<option ${n === x.asset ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select></td>
+      <td><input type="date" data-sim="${i}" data-f="date" value="${esc(x.date || '')}"></td>
+      <td><select data-sim="${i}" data-f="type">${['Achat', 'Vente', 'SwapT', 'SwapF'].map(y => `<option ${y === x.type ? 'selected' : ''}>${y}</option>`).join('')}</select></td>
+      <td class="nw"><input class="px ${E > 0 ? '' : 'bad'}" type="number" step="any" data-sim="${i}" data-f="price" value="${x.price ?? ''}">
+        <button class="x" style="color:var(--gold)" data-act="simPrice" data-i="${i}" title="Récupérer le prix actuel">⟳</button>
+        <div class="muted" style="font-size:10px;text-align:left">${esc(UI.simSt[i] || (x.autoPx ? 'prix automatique' : ''))}</div></td>
+      <td><input class="px" type="number" step="any" data-sim="${i}" data-f="fiat" value="${x.fiat ?? ''}"></td>
+      <td>${eur(c.feeEur)}</td><td>${eur(sell ? c.net : c.net)}</td>
+      <td>${qty(G)}</td><td>${qty(H)}</td><td>${qty(I)}</td><td>${eur(J)}</td><td>${px(K)}</td><td class="${cls(L)}">${pct(L)}</td>
+      <td>${px(Mx)}</td><td>${eur(N)}</td><td>${px(O)}</td><td>${eur(P)}</td><td>${eur(Q)}</td>
+      <td><button class="x" data-act="delSim" data-i="${i}">✕</button></td></tr>`;
+  }).join('');
+  return `
+  <div class="bar"><label>PFU <input type="number" step="0.01" id="simPfu" value="${S.simPfu}" class="sm"></label>
+  <label>Rendement cible <input type="number" step="0.01" id="simTarget" value="${S.simTarget}" class="sm"></label>
+  <label>Frais Bitpanda (%) <input type="number" step="0.01" min="0" max="50" id="simFee" value="${+(rate * 100).toFixed(4)}" class="sm"></label>
+  <button class="btn" data-act="addSim">+ Ajouter une transaction simulée</button>
+  <button class="btn" data-act="simRefresh">⟳ Actualiser tous les prix</button>
+  <span class="muted">Capital investi après simulation : <b>${eur(capital)}</b></span></div>
+  <div class="tw"><table class="t dense"><thead><tr><th>Support</th><th>Date</th><th>Transaction</th><th>Prix part actuel (€)</th><th>Montant (€)<br><small>achat : payé · vente : net reçu</small></th><th>Frais (€)</th><th>Net de frais (€)</th><th>Nb parts</th><th>Total part</th><th>Part + staking</th><th>Valeur portfolio</th><th>Prix moyen</th><th>Écart vs prix moyen actuel</th><th>Swap : prix cible</th><th>Swap : plus-value</th><th>Vente : prix cible</th><th>Vente : plus-value nette</th><th>Portfolio cible</th><th></th></tr></thead>
+  <tbody>${rows || '<tr><td colspan="19" class="muted">Aucune simulation — ajoutez une ligne.</td></tr>'}</tbody></table></div>
+  <p class="note">Le prix actuel est récupéré automatiquement à l'ajout d'une ligne et au changement de support (CryptoCompare, puis CoinGecko ; MarketStack pour les actions) ; vous pouvez le saisir à la main. Hypothèse de frais : taux unique ${pct(rate)} prélevé dans le montant payé à l'achat (parts = montant ÷ (1 + taux) ÷ prix) et sur le produit de la vente (parts = montant net ÷ ((1 − taux) × prix)). Les frais font partie du coût d'acquisition, comme chez Bitpanda. Les simulations ne modifient aucune donnée réelle.</p>`;
+}
+
+function vSimStake() {
+  const rows = R.pf.filter(p => p.C > 1e-9 && (S.stakeRates[p.name] > 0 || R.per[p.name])).sort((a, b) => b.H - a.H);
+  const years = 10;
+  const ser = rows.map(p => { const r = +S.stakeRates[p.name] || 0; const g = p.C ? p.F * p.H / p.C : 0; return { p, r, g, v: Array.from({ length: years + 1 }, (_, y) => g * Math.pow(1 + r, y)) }; });
+  const totals = Array.from({ length: years + 1 }, (_, y) => ser.reduce((s, x) => s + x.v[y], 0));
+  setTimeout(() => drawLines('lines', Array.from({ length: years + 1 }, (_, i) => 'An ' + i), [{ n: 'Total', d: totals, c: '#d4af37', w: 3 }, ...ser.filter(x => x.r > 0).slice(0, 6).map(x => ({ n: x.p.name.slice(0, 12), d: x.v }))]), 0);
+  return `
+  <div class="card">Projection de la valeur de chaque position si le staking est réinvesti chaque année (intérêts composés), à partir du coût d'acquisition actuel × (parts avec staking ÷ parts hors staking). Les taux sont modifiables.</div>
+  <div class="tw"><table class="t"><thead><tr><th>Support</th><th>Staking moyen (%/an)</th><th>Coût (€)</th><th>Parts</th><th>Parts + staking</th><th>Montant proportionnel (€)</th>${[1, 3, 5, 10].map(y => `<th>An ${y}</th>`).join('')}</tr></thead>
+  <tbody>${ser.map(x => `<tr><td class="l">${esc(x.p.name)}</td><td><input class="px" type="number" step="0.1" data-rate="${esc(x.p.name)}" value="${(x.r * 100).toFixed(2)}"></td><td>${eur(x.p.H)}</td><td>${qty(x.p.C)}</td><td>${qty(x.p.F)}</td><td>${eur(x.g)}</td>${[1, 3, 5, 10].map(y => `<td>${eur(x.v[y])}</td>`).join('')}</tr>`).join('')}
+  <tr class="tot"><td class="l">Total</td><td></td><td>${eur(rows.reduce((s, p) => s + p.H, 0))}</td><td></td><td></td><td>${eur(totals[0])}</td>${[1, 3, 5, 10].map(y => `<td>${eur(totals[y])}</td>`).join('')}</tr></tbody></table></div>
+  <div class="card"><canvas id="lines" style="width:100%;height:300px"></canvas></div>`;
+}
+
+function vDivs() {
+  const d = S.divs.slice().sort((a, b) => a.date < b.date ? 1 : -1);
+  return `<div class="kpis">${kpi('Dividendes perçus', eur(R.divTotal))}${kpi('Versements', S.divs.length)}</div>
+  <div class="bar"><input type="date" id="dvDate"><input id="dvName" placeholder="Nom de l'action"><input id="dvAmt" type="number" step="any" placeholder="Montant €"><button class="btn" data-act="addDiv">Ajouter</button></div>
+  <div class="tw"><table class="t"><thead><tr><th>Date</th><th>Action</th><th>Montant</th><th></th></tr></thead><tbody>
+  ${d.map(x => `<tr><td>${esc(x.date)}</td><td class="l">${esc(x.name)}</td><td>${eur(+x.amount)}</td><td><button class="x" data-act="delDiv" data-i="${S.divs.indexOf(x)}">✕</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ----- données ----- */
+/* ===== SUPPORTS : RÉCUPÉRATION PAR APPELS DIRECTS AUX SITES SOURCES (plus de table de correspondance) =====
+   Pour chaque ticker Bitpanda rencontré dans les données, on interroge directement :
+     - Crypto : CoinGecko (identifiant + nom), puis CryptoCompare (symbole, vérifié par un prix en EUR)
+     - Action : MarketStack (symbole boursier + nom ; clé API requise)
+   Le résultat est mémorisé dans S.assets[ticker] pour ne pas solliciter les sites à chaque affichage. Rien n'est saisi à la main.
+   Gestion des erreurs : site injoignable, délai dépassé, limite de requêtes (429), clé refusée, réponse vide / non JSON / de forme
+   inattendue, données incohérentes ; disjoncteur par site ; un support en erreur n'interrompt jamais les suivants. */
+const AUTO_CFG = { timeout: 10000, rate: 8000, retry: 1500, between: 1300, maxFails: 3 };   // ms ; maxFails = échecs consécutifs avant d'abandonner un site
+class AutoErr extends Error { constructor(msg, kind) { super(msg); this.kind = kind; } }      // kind : net | timeout | server | rate | auth | http | empty | shape | skipped
+const AUTO_SITES = { cg: 'CoinGecko', cc: 'CryptoCompare', ms: 'MarketStack' };
+
+/* GET JSON avec délai d'attente, une nouvelle tentative sur les erreurs transitoires, et messages d'erreur sans jamais afficher l'URL (clés API). */
+async function autoGet(url) {
+  let last;
+  for (let k = 0; k < 2; k++) {
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), AUTO_CFG.timeout);
+    try {
+      const r = await fetch(url, { signal: ctl.signal });
+      if (r.status === 429) throw new AutoErr('trop de requêtes (limite du site atteinte)', 'rate');
+      if (r.status === 401 || r.status === 403) throw new AutoErr('accès refusé (clé invalide ou offre insuffisante)', 'auth');
+      if (!r.ok) throw new AutoErr('erreur HTTP ' + r.status, r.status >= 500 ? 'server' : 'http');
+      const txt = await r.text();
+      if (!txt || !txt.trim()) throw new AutoErr('réponse vide', 'empty');
+      try { return JSON.parse(txt); } catch (e) { throw new AutoErr("réponse non JSON (page d'erreur ?)", 'shape'); }
+    } catch (e) {
+      last = (e instanceof AutoErr) ? e
+        : (e && e.name === 'AbortError') ? new AutoErr('délai dépassé (' + +(AUTO_CFG.timeout / 1000).toFixed(1) + ' s)', 'timeout')
+          : new AutoErr('site injoignable (réseau, blocage CORS ou hors-ligne)', 'net');
+      if (['auth', 'http', 'empty', 'shape'].includes(last.kind)) throw last;              // inutile de réessayer
+      if (k === 0) await autoSleep(last.kind === 'rate' ? AUTO_CFG.rate : AUTO_CFG.retry);   // 429 : attendre plus longtemps
+    } finally { clearTimeout(timer); }
+  }
+  throw last;
+}
+const autoSleep = ms => new Promise(r => setTimeout(r, ms));
+const autoNorm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+
+/* Disjoncteur par site : après AUTO_CFG.maxFails échecs réseau/serveur consécutifs, le site est ignoré jusqu'à la fin de la passe. */
+function autoCall(ctx, site, url) {
+  const st = ctx.sites[site] || (ctx.sites[site] = { fails: 0, down: false });
+  if (st.down) return Promise.reject(new AutoErr(AUTO_SITES[site] + ' ignoré : indisponible plus tôt dans cette passe', 'skipped'));
+  return autoGet(url).then(j => { st.fails = 0; return j; }, e => {
+    if (['net', 'timeout', 'server', 'rate'].includes(e.kind) && ++st.fails >= AUTO_CFG.maxFails) { st.down = true; log(AUTO_SITES[site] + ' : ' + st.fails + ' échecs consécutifs, requêtes abandonnées pour cette passe.'); }
+    throw e;
+  });
+}
+
+/* Choix du jeton CoinGecko : le symbole doit être celui du ticker OU le nom doit correspondre ; sinon la réponse est jugée incohérente. */
+function autoPickCoin(coins, m) {
+  const tick = String(m.bp || m.cc || m.name || '').trim().toUpperCase(), nm = autoNorm(m.name);
+  const valid = coins.filter(c => c && typeof c.id === 'string' && /^[a-z0-9][a-z0-9._-]*$/i.test(c.id) && typeof c.symbol === 'string');
+  const cand = valid.map(c => {
+    const sym = c.symbol.toUpperCase() === tick, nam = !!nm && autoNorm(c.name) === nm;
+    return { c, sym, nam, score: (sym ? 4 : 0) + (nam ? 4 : 0), rank: (typeof c.market_cap_rank === 'number' && c.market_cap_rank > 0) ? c.market_cap_rank : 1e9 };
+  }).filter(x => x.sym || x.nam).sort((a, b) => b.score - a.score || a.rank - b.rank);
+  if (!cand.length) return { none: true, seen: valid.length };
+  const top = cand[0], same = cand.filter(x => x.score === top.score);
+  let warn = '';
+  if (same.length > 1 && top.rank > 300) warn = 'plusieurs jetons portent ce symbole (' + same.slice(0, 3).map(x => x.c.id).join(', ') + ') : vérifiez';
+  else if (top.rank === 1e9) warn = 'jeton sans classement de capitalisation : vérifiez';
+  return { coin: top.c, warn };
+}
+
+/* Identité d'un support à partir de son nom d'affichage : nature et ticker déduits du CSV (assetIndex), identifiants issus du cache S.assets. */
+function assetInfo(name) {
+  const a = (R && R.assets && R.assets[name]) || { bp: name, type: 'Crypto' };
+  const c = S.assets[a.bp] || {}, migre = c.src === 'migré';     // « migré » : valeurs d'une ancienne sauvegarde, un champ vide y était volontaire
+  return {
+    name, bp: a.bp, type: a.type,
+    cg: c.cg || '',
+    cc: c.cc || ((a.type === 'Crypto' && !migre) ? a.bp : ''),   // non résolu (ou recherche en échec) : le ticker Bitpanda reste la meilleure hypothèse pour CryptoCompare
+    ms: c.ms || ((a.type === 'Stock' && !migre) ? a.bp : ''),    // idem pour MarketStack (actions américaines : ticker identique)
+    fullName: c.fullName || ''
+  };
+}
+const supNeeds = a => { const c = S.assets[a.bp] || {}; return a.type === 'Crypto' ? (!c.cg || !c.cc) : a.type === 'Stock' ? !c.ms : false; };
+const supList = () => Object.keys((R && R.assets) || {}).map(assetInfo).filter(a => a.type !== 'Wallet');
+
+/* Résout UN support (ticker Bitpanda) directement auprès des sites sources. N'ajoute que les identifiants manquants.
+   Renvoie { filled:[champs], notes:[messages], errors:n, warn:bool } et enregistre le résultat dans S.assets[ticker]. */
+async function resolveSupport(info, ctx) {
+  const cur = S.assets[info.bp] || {};
+  const res = { filled: [], notes: [], errors: 0, warn: false };
+  const out = { cg: cur.cg || '', cc: cur.cc || '', ms: cur.ms || '', fullName: cur.fullName || '' };
+  const fail = (site, e) => { res.errors++; res.notes.push(AUTO_SITES[site] + ' : ' + (e && e.message ? e.message : 'erreur inconnue')); };
+  const tick = String(info.bp || '').trim();
+  if (!tick) { res.errors++; res.notes.push('Ticker Bitpanda vide : recherche impossible.'); }
+  else if (info.type === 'Crypto') {
+    let coin = null;
+    if (!out.cg) {
+      try {
+        const j = await autoCall(ctx, 'cg', 'https://api.coingecko.com/api/v3/search?query=' + encodeURIComponent(tick));
+        if (!j || typeof j !== 'object' || !Array.isArray(j.coins)) throw new AutoErr('réponse inattendue (liste « coins » absente)', 'shape');
+        const pick = autoPickCoin(j.coins, { bp: tick, name: info.name });
+        if (pick.coin) {
+          coin = pick.coin; out.cg = coin.id; if (!out.fullName && typeof coin.name === 'string') out.fullName = coin.name;
+          res.filled.push('cg'); if (pick.warn) { res.warn = true; res.notes.push('CoinGecko : ' + pick.warn); }
+        } else res.notes.push('CoinGecko : ' + (pick.seen ? 'résultats incohérents (ni le symbole ni le nom ne correspondent à « ' + tick + ' »)' : 'aucun résultat pour « ' + tick + ' »'));
+      } catch (e) { fail('cg', e); }
+    }
+    if (!out.cc) {
+      const cands = [...new Set([tick, coin && coin.symbol].filter(Boolean).map(s => String(s).toUpperCase()))];
+      let found = '', lastErr = null;
+      for (const s of cands) {
+        try {
+          const j = await autoCall(ctx, 'cc', 'https://min-api.cryptocompare.com/data/price?fsym=' + encodeURIComponent(s) + '&tsyms=EUR' + (S.keys.coindesk ? '&api_key=' + encodeURIComponent(S.keys.coindesk) : ''));
+          if (!j || typeof j !== 'object') throw new AutoErr('réponse inattendue', 'shape');
+          if (j.Response === 'Error') continue;                                   // symbole inconnu : on essaie le suivant
+          if (typeof j.EUR === 'number' && isFinite(j.EUR) && j.EUR > 0) { found = s; break; }
+          if ('EUR' in j) continue;                                               // prix nul ou invalide
+          throw new AutoErr('réponse inattendue (pas de prix EUR)', 'shape');
+        } catch (e) { lastErr = e; if (e.kind === 'skipped') break; }
+      }
+      if (found) { out.cc = found; res.filled.push('cc'); }
+      else if (lastErr) fail('cc', lastErr);
+      else res.notes.push('CryptoCompare : aucun symbole coté en EUR parmi ' + cands.join(', '));
+    }
+    if (coin && out.cc && String(coin.symbol).toUpperCase() !== String(out.cc).toUpperCase()) res.notes.push('Attention : symbole CoinGecko (' + coin.symbol.toUpperCase() + ') différent du symbole CryptoCompare (' + out.cc + ').');
+  } else if (info.type === 'Stock') {
+    if (!out.ms) {
+      if (!S.keys.marketstack) { res.errors++; res.notes.push('MarketStack : clé API manquante (onglet Données & API).'); }
+      else {
+        try {
+          const j = await autoCall(ctx, 'ms', 'https://api.marketstack.com/v1/tickers?access_key=' + encodeURIComponent(S.keys.marketstack) + '&search=' + encodeURIComponent(tick) + '&limit=10');
+          if (j && j.error) throw new AutoErr((j.error.message || j.error.code || 'erreur renvoyée par MarketStack'), j.error.code === 'usage_limit_reached' ? 'rate' : 'http');
+          if (!j || typeof j !== 'object' || !Array.isArray(j.data)) throw new AutoErr('réponse inattendue (liste « data » absente)', 'shape');
+          const T = tick.toUpperCase(), nm = autoNorm(info.name);
+          const ok = j.data.filter(x => x && typeof x.symbol === 'string' && /^[A-Za-z0-9.\-^]+$/.test(x.symbol));
+          const exact = ok.filter(x => x.symbol.toUpperCase() === T || x.symbol.toUpperCase() === T.replace(/-/g, '.'));
+          const byNm = ok.filter(x => nm && nm !== autoNorm(tick) && autoNorm(x.name) === nm);
+          const pick = exact[0] || byNm[0];
+          if (pick) {
+            out.ms = pick.symbol; if (!out.fullName && typeof pick.name === 'string') out.fullName = pick.name; res.filled.push('ms');
+            if (!exact[0]) { res.warn = true; res.notes.push("MarketStack : retenu d'après le nom, vérifiez le symbole."); }
+          } else res.notes.push('MarketStack : ' + (ok.length ? 'résultats incohérents (aucun symbole ni nom ne correspond à « ' + tick + ' »)' : 'aucun résultat pour « ' + tick + ' »'));
+        } catch (e) { fail('ms', e); }
+      }
+    }
+  }
+  const status = res.filled.length && !res.errors ? (res.warn ? 'partiel' : 'ok') : res.filled.length ? 'partiel' : res.errors ? 'echec' : 'aucun';
+  S.assets[info.bp] = Object.assign({}, cur, { cg: out.cg, cc: out.cc, ms: out.ms, fullName: out.fullName, at: new Date().toISOString(), status, notes: res.notes.slice(0, 6) });
+  res.status = status;
+  return res;
+}
+
+/* Passe de résolution (liste donnée, ou tous les supports incomplets). Un support en erreur n'interrompt jamais les suivants. */
+async function resolveSupports(only, opts) {
+  opts = opts || {};
+  if (UI.autoRun) return;
+  const list = (only || supList()).filter(supNeeds);
+  if (!list.length) { if (!opts.quiet) toast('Tous les supports sont déjà résolus.'); return; }
+  UI.autoRun = true; UI.autoCancel = false; UI.autoMsg = '';
+  const ctx = { sites: {} }, sum = { ok: 0, partial: 0, none: 0, error: 0, fields: 0 };
+  const setMsg = t => { UI.autoMsg = t; const el = $('autoStatus'); if (el) el.textContent = t; };
+  log('Récupération des supports auprès des sites sources : ' + list.length + ' support(s).');
+  try {
+    for (let i = 0; i < list.length; i++) {
+      if (UI.autoCancel) { log("Récupération interrompue par l'utilisateur."); break; }
+      const a = list[i]; setMsg(`Support ${i + 1}/${list.length} : ${a.bp}…`);
+      let r;
+      try { r = await resolveSupport(a, ctx); }
+      catch (e) { r = { filled: [], notes: ['Erreur inattendue : ' + (e && e.message)], errors: 1, status: 'echec' }; }
+      sum.fields += r.filled.length;
+      if (r.status === 'ok') sum.ok++; else if (r.status === 'partiel') sum.partial++; else if (r.status === 'echec') sum.error++; else sum.none++;
+      const c = S.assets[a.bp] || {};
+      log(`${r.status === 'ok' ? '✓' : r.status === 'partiel' ? '≈' : '✗'} ${a.bp} : ${r.filled.length ? r.filled.map(f => f + '=' + c[f]).join(', ') : 'rien trouvé'}${r.notes.length ? ' — ' + r.notes.join(' ; ') : ''}`);
+      save();
+      if (i < list.length - 1 && a.type === 'Crypto') await autoSleep(AUTO_CFG.between);   // ménage la limite de requêtes de CoinGecko
+    }
+  } finally { UI.autoRun = false; UI.autoMsg = ''; }
+  const msg = `${sum.fields} identifiant(s) récupéré(s) · ${sum.ok} complet(s), ${sum.partial} partiel(s), ${sum.none} sans résultat, ${sum.error} en erreur.`;
+  log('Terminé : ' + msg);
+  if (!opts.quiet) { toast(msg); render(); }
+}
+/* Avant un appel de prix : résout (une seule fois) les supports jamais interrogés. Non bloquant en cas d'échec. */
+async function ensureSupports(names) {
+  try {
+    const need = [...new Set(names)].map(assetInfo).filter(a => a.type !== 'Wallet' && !S.assets[a.bp]);
+    if (need.length) await resolveSupports(need, { quiet: true });
+  } catch (e) { log('Récupération des supports : ' + (e && e.message)); }
+}
+
+/* Encart « Supports » de l'onglet Données & API (lecture seule : plus de table à renseigner) */
+function vSupports() {
+  const list = supList(); const probs = []; let todo = 0;
+  list.forEach(a => {
+    const c = S.assets[a.bp];
+    if (supNeeds(a)) todo++;
+    if (c && c.status && c.status !== 'ok' && c.notes && c.notes.length) probs.push(`${a.bp}${a.name !== a.bp ? ' (' + a.name + ')' : ''} : ${c.notes.join(' ; ')}`);
+  });
+  return `
+  <h3>Supports</h3>
+  <div class="card">
+    <div class="bar">
+      <button class="btn" data-act="${UI.autoRun ? 'supStop' : 'supAll'}">${UI.autoRun ? '⏹ Arrêter la récupération' : '⟳ Récupérer les supports auprès des sites sources'}</button>
+      <span id="autoStatus" class="muted">${esc(UI.autoMsg || '')}</span>
+    </div>
+    <div><b>${list.length}</b> support(s) détecté(s) dans vos données · <b>${list.length - todo}</b> résolu(s) · <b class="${todo ? 'neg' : 'pos'}">${todo}</b> à compléter.</div>
+    <div class="muted" style="margin-top:6px">Il n'y a plus de table de correspondance : la nature d'un support (crypto, action, monnaie) est déduite du CSV et ses identifiants sont récupérés directement auprès de
+      CoinGecko (identifiant), CryptoCompare (symbole, vérifié par un prix en EUR) et MarketStack (symbole boursier, clé API requise), puis mémorisés dans Firebase. Les nouveaux supports sont recherchés automatiquement après chaque import ; ce bouton relance la recherche pour ceux qui restent incomplets.</div>
+    ${probs.length ? `<div class="warn" style="margin-top:8px"><b>À vérifier :</b><br>${probs.slice(0, 12).map(esc).join('<br>')}${probs.length > 12 ? '<br>… (' + (probs.length - 12) + ' autre(s), voir le journal)' : ''}</div>` : ''}
+  </div>`;
+}
+
+/* Rapport du dernier import + liste de TOUTES les lignes Bitpanda avec leur traitement */
+function vImportReport() {
+  const L = UI.lastImport, T = rawTreatment(S);
+  /* Filtres de colonnes (affichage seulement, non sauvegardés) : Date (du / au), Type Bitpanda, Actif. UI.rf = { from, to, type, asset } */
+  const F = UI.rf || (UI.rf = {});
+  const qa = String(F.asset || '').trim().toLowerCase();
+  const match = x => {
+    const d = x.r.ts.slice(0, 10);
+    if (F.from && d < F.from) return false;                                  // dates ISO AAAA-MM-JJ : comparaison de texte correcte
+    if (F.to && d > F.to) return false;
+    if (F.type && x.r.type !== F.type) return false;
+    if (qa && !(String(x.name).toLowerCase().includes(qa) || String(x.r.asset).toLowerCase().includes(qa))) return false;   // nom affiché ou ticker
+    return true;
+  };
+  const rows = T.filter(match).slice().reverse();
+  const active = !!(F.from || F.to || F.type || qa);
+  const uniq = a => [...new Set(a)].filter(Boolean).sort();
+  const optList = (vals, cur) => '<option value="">(tous)</option>' + vals.map(v => `<option ${v === cur ? 'selected' : ''}>${esc(v)}</option>`).join('');
+  return `
+  ${L ? `<div class="card"><h3>Dernier import (${esc(L.at)})</h3>
+    Lignes de données dans le fichier : <b>${L.lines}</b> · lues : <b>${L.parsed}</b> · ajoutées : <b>${L.added}</b> · déjà présentes : <b>${L.dup}</b> · illisibles : <b class="${L.skipped ? 'neg' : ''}">${L.skipped}</b> · total en mémoire : <b>${L.total}</b>
+    ${L.created.length ? `<br>Nouveaux supports détectés : ${L.created.map(esc).join(', ')}` : ''}
+    ${L.bad.length ? `<div class="warn">Lignes illisibles :<br>${L.bad.map(esc).join('<br>')}</div>` : ''}</div>` : ''}
+  <div class="card"><h3>Lignes importées (${S.raw.length}) — traitement de chacune</h3>
+    <div class="bar">
+      <span><b>${rows.length}</b> / ${T.length} ligne(s) affichée(s)</span>
+      ${active ? '<button class="btn" data-act="rfReset">✕ Réinitialiser les filtres</button>' : ''}
+      <span class="muted">Filtres sur les colonnes Date, Type Bitpanda et Actif (en-tête du tableau) ; ils se cumulent. Les transferts internes (mise en staking, retraits de staking…) ne changent ni le coût ni la quantité : ils ne figurent donc pas dans l'onglet Transactions. Les récompenses sont dans l'onglet Staking.</span></div>
+    <div class="tw tall"><table class="t dense rawt">
+      <colgroup><col style="width:150px"><col style="width:150px"><col style="width:95px"><col style="width:170px"><col style="width:120px"><col style="width:120px"><col style="width:290px"></colgroup>
+      <thead>
+      <tr><th>Date</th><th>Type Bitpanda</th><th>Sens</th><th>Actif</th><th>Quantité</th><th>Montant (€)</th><th>Traitement (modifiable)</th></tr>
+      <tr>
+        <th class="fcell"><input class="fi2" type="date" data-rf="from" value="${esc(F.from || '')}" title="À partir du"><input class="fi2" type="date" data-rf="to" value="${esc(F.to || '')}" title="Jusqu'au"></th>
+        <th class="fcell"><select class="fi2" data-rf="type">${optList(uniq(T.map(x => x.r.type)), F.type)}</select></th>
+        <th class="fcell"></th>
+        <th class="fcell"><input class="fi2" data-rf="asset" placeholder="Actif ou ticker…" value="${esc(F.asset || '')}"></th>
+        <th class="fcell"></th><th class="fcell"></th><th class="fcell"></th></tr>
+    </thead>
+    <tbody>${rows.slice(0, 1500).map(x => `<tr><td class="nw">${dfmt(x.r.ts.slice(0, 19))}</td><td class="l">${esc(x.r.type)}</td><td>${esc(x.r.io)}</td><td class="l">${esc(x.name)}</td><td>${x.r.amt != null ? qty(x.r.amt) : ''}</td><td>${x.r.fiat != null ? eur(x.r.fiat) : ''}</td><td class="l">${x.fixed ? '<span class="muted">' + esc(x.label) + '</span>' :
+      `<select data-rawover="${esc(x.r.id)}" class="${S.over[x.r.id] !== undefined ? 'chg' : ''}">${['Ignorer'].concat(TYPES).map(o => `<option ${o === (x.kind === 'Transaction' ? x.label : 'Ignorer') ? 'selected' : ''}>${o}</option>`).join('')}</select>` +
+      (x.kind === 'Transaction' ? '' : ' <span class="muted">' + esc(x.label) + '</span>')}</td></tr>`).join('') || '<tr><td colspan="7" class="muted">Aucune ligne ne correspond aux filtres.</td></tr>'}</tbody></table></div>
+    ${rows.length > 1500 ? `<p class="note">Affichage limité aux 1 500 lignes les plus récentes (${rows.length} au total).</p>` : ''}</div>`;
+}
+
+function vData() {
+  const assets = Object.values((R && R.assets) || {}).filter(a => a.type !== 'Wallet').map(a => a.name).sort();
+  return `
+  ${vSync()}
+  <div class="grid2">
+  <div class="card"><h3>1. Importer un export Bitpanda (CSV)</h3>
+    <p class="muted">Télécharger le CSV dans Bitpanda (Compte → Historique → Exporter). Les transactions déjà connues (même ID) sont ignorées ; vos corrections de type sont conservées.</p>
+    <input type="file" id="csvFile" accept=".csv,text/csv"> <span class="muted">${S.raw.length} lignes en mémoire</span>
+  </div>
+  <div class="card"><h3>2. Clés API (synchronisées avec votre compte Firebase)</h3>
+    <label>CryptoCompare / CoinDesk <input type="password" data-key="coindesk" value="${esc(S.keys.coindesk)}"></label>
+    <label>MarketStack <input type="password" data-key="marketstack" value="${esc(S.keys.marketstack)}"></label>
+    <label>UniRate (USD→EUR) <input type="password" data-key="unirate" value="${esc(S.keys.unirate)}"></label>
+    <p class="muted">Les clés ne sont jamais écrites dans le fichier HTML. CoinGecko est utilisé sans clé.</p>
+  </div>
+  <div class="card"><h3>3. Ajouter une transaction manuelle</h3>
+    <div class="form"><select id="mAsset">${assets.map(a => `<option>${esc(a)}</option>`).join('')}<option>Wallet</option></select>
+    <input type="datetime-local" id="mTs" step="1"><select id="mType">${TYPES.map(t => `<option>${t}</option>`).join('')}</select>
+    <input type="number" step="any" id="mF" placeholder="Nombre de parts"><input type="number" step="any" id="mG" placeholder="Prix total €">
+    <button class="btn" data-act="addManual">Ajouter</button></div>
+    <p class="muted">Pour un dépôt/retrait, utiliser « Wallet », parts = prix total = montant en €.</p></div>
+  <div class="card"><h3>4. Sauvegarde</h3>
+    <button class="btn" data-act="exportJson">⬇ Exporter (JSON)</button>
+    <label class="btn">⬆ Restaurer (JSON)<input type="file" id="jsonFile" accept=".json" hidden></label>
+    <button class="btn danger tip" data-act="wipe" data-tip="EFFACE : transactions importées, corrections de type, saisies manuelles, prix, dividendes, simulations, prix actuels.&#10;CONSERVE : supports récupérés, clés API, réglages (PFU, rendement cible, frais, taux de staking), identité du formulaire 2086.&#10;Irréversible : exportez d'abord une sauvegarde JSON." aria-label="EFFACE : transactions importées, corrections de type, saisies manuelles, prix, dividendes, simulations, prix actuels.&#10;CONSERVE : supports récupérés, clés API, réglages (PFU, rendement cible, frais, taux de staking), identité du formulaire 2086.&#10;Irréversible : exportez d'abord une sauvegarde JSON.">🗑 Tout effacer (repartir d'un nouvel import)</button>
+    <button class="btn danger tip" data-act="reset" data-tip="EFFACE TOUT dans Firebase (tous vos appareils) : données, supports récupérés, clés API, réglages et identité du formulaire 2086.&#10;CONSERVE : rien. Retour à l'état du premier chargement.&#10;Irréversible : exportez d'abord une sauvegarde JSON." aria-label="EFFACE TOUT dans Firebase (tous vos appareils) : données, supports récupérés, clés API, réglages et identité du formulaire 2086.&#10;CONSERVE : rien. Retour à l'état du premier chargement.&#10;Irréversible : exportez d'abord une sauvegarde JSON.">Réinitialiser (retour à l'état vierge)</button>
+    <p class="muted" style="margin:8px 0 2px">« Exporter (JSON) » ${FS_SAVE ? "ouvre une fenêtre « Enregistrer sous » : vous choisissez le répertoire et le nom du fichier." : "télécharge le fichier dans votre dossier de téléchargements (ce navigateur ne permet pas de choisir le répertoire : utilisez Chrome ou Edge)."}</p>
+    <p class="muted">Les données sont enregistrées automatiquement dans Firebase (voir « Synchronisation » ci-dessus). Pensez à exporter une sauvegarde JSON de temps en temps.</p></div>
+  </div>
+  ${vImportReport()}
+  <div class="card"><h3>Journal API</h3><pre id="log" class="log">${esc(UI.logs.join('\n'))}</pre></div>
+  ${vSupports()}`;
+}
+
+/* ---------- API ---------- */
+async function getJSON(url) { const r = await fetch(url); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const unixOf = ts => Math.floor(new Date(ts).getTime() / 1000);
+async function fxUsdEur(day) {
+  if (!S.keys.unirate) throw new Error('clé UniRate manquante');
+  const j = await getJSON(`https://api.unirateapi.com/api/historical/rates?date=${day}&base=USD&to=EUR&api_key=${encodeURIComponent(S.keys.unirate)}`);
+  if (!j.rate) throw new Error('taux introuvable'); return +j.rate;
+}
+async function histPrice(m, ts) {
+  const day = ts.slice(0, 10);
+  if (m.type === 'Stock') {
+    if (!S.keys.marketstack || !m.ms) throw new Error('clé MarketStack / symbole manquant');
+    let d = new Date(day + 'T12:00:00Z'), close = null, used = day;
+    for (let k = 0; k < 7 && !close; k++) {
+      used = d.toISOString().slice(0, 10);
+      const j = await getJSON(`https://api.marketstack.com/v1/eod?access_key=${encodeURIComponent(S.keys.marketstack)}&symbols=${encodeURIComponent(m.ms)}&date_from=${used}&date_to=${used}`);
+      if (j.data && j.data.length) close = j.data[0].close; else d = new Date(d.getTime() - 86400000);
+    }
+    if (!close) throw new Error('pas de cours');
+    const eurq = /\.PA$/i.test(m.ms);
+    return close * (eurq ? 1 : await fxUsdEur(used));
+  }
+  if (m.cc) {
+    try {
+      const j = await getJSON(`https://min-api.cryptocompare.com/data/v2/histohour?fsym=${encodeURIComponent(m.cc)}&tsym=EUR&limit=1&toTs=${unixOf(ts)}` + (S.keys.coindesk ? '&api_key=' + encodeURIComponent(S.keys.coindesk) : ''));
+      if (j.Response !== 'Error' && j.Data && j.Data.Data && j.Data.Data.length) { const c = j.Data.Data[j.Data.Data.length - 1]; const v = c.open || c.close; if (v > 0) return v; }
+    } catch (e) { log('   CryptoCompare : ' + e.message); }
+  }
+  if (m.cg) {
+    const [y, mo, d] = day.split('-');
+    const j = await getJSON(`https://api.coingecko.com/api/v3/coins/${encodeURIComponent(m.cg)}/history?date=${d}-${mo}-${y}&localization=false`);
+    const v = j && j.market_data && j.market_data.current_price && j.market_data.current_price.eur;
+    if (v > 0) return v;
+  }
+  throw new Error('aucune source de prix');
+}
+async function fetchMissingHistory() {
+  const todo = []; const seen = new Set();
+  R.missing.forEach(x => { const k = x.asset + '|' + x.ts; if (!seen.has(k)) { seen.add(k); todo.push(x); } });
+  if (!todo.length) { toast('Aucun prix manquant.'); return; }
+  log(`Récupération de ${todo.length} prix…`);
+  await ensureSupports(todo.map(x => x.asset));
+  let ok = 0;
+  for (const x of todo) {
+    const m = assetInfo(x.asset);
+    try { const p = await histPrice(m, x.ts); S.prices[x.asset + '|' + x.ts] = p; ok++; log(`✓ ${x.asset} ${dfmt(x.ts)} : ${p}`); save(); }
+    catch (e) { log(`✗ ${x.asset} ${dfmt(x.ts)} : ${e.message}`); }
+    await sleep(m.cc ? 150 : 1300);
+  }
+  log(`Terminé : ${ok}/${todo.length} prix récupérés.`); toast(`${ok}/${todo.length} prix récupérés`); render();
+}
+async function fetchSpot() {
+  const rows = R.pf.filter(p => p.C > 1e-9);
+  await ensureSupports(rows.map(p => p.name));
+  const byName = {}; rows.forEach(p => byName[p.name] = assetInfo(p.name));
+  const spot = {}; log('Prix actuels…'); toast('Récupération des prix…');
+  const cc = rows.filter(p => byName[p.name] && byName[p.name].type === 'Crypto' && byName[p.name].cc);
+  try {
+    if (cc.length) {
+      const j = await getJSON(`https://min-api.cryptocompare.com/data/pricemulti?fsyms=${cc.map(p => byName[p.name].cc).join(',')}&tsyms=EUR` + (S.keys.coindesk ? '&api_key=' + encodeURIComponent(S.keys.coindesk) : ''));
+      cc.forEach(p => { const v = j[byName[p.name].cc]; if (v && v.EUR) spot[p.name] = v.EUR; });
+    }
+  } catch (e) { log('CryptoCompare : ' + e.message); }
+  const cg = rows.filter(p => spot[p.name] == null && byName[p.name] && byName[p.name].cg && byName[p.name].type === 'Crypto');
+  if (cg.length) {
+    try {
+      const j = await getJSON(`https://api.coingecko.com/api/v3/simple/price?ids=${cg.map(p => encodeURIComponent(byName[p.name].cg)).join(',')}&vs_currencies=eur`);
+      cg.forEach(p => { const v = j[byName[p.name].cg]; if (v && v.eur) spot[p.name] = v.eur; });
+    } catch (e) { log('CoinGecko : ' + e.message); }
+  }
+  for (const p of rows.filter(p => byName[p.name] && byName[p.name].type === 'Stock')) {
+    const m = byName[p.name]; if (!S.keys.marketstack || !m.ms) continue;
+    try {
+      const j = await getJSON(`https://api.marketstack.com/v1/eod/latest?access_key=${encodeURIComponent(S.keys.marketstack)}&symbols=${encodeURIComponent(m.ms)}`);
+      const c = j.data && j.data[0] && j.data[0].close; if (c) spot[p.name] = c * (/\.PA$/i.test(m.ms) ? 1 : await fxUsdEur(new Date().toISOString().slice(0, 10)));
+    } catch (e) { log(`${p.name} : ${e.message}`); }
+  }
+  const n = Object.keys(spot).length; log(`${n}/${rows.length} prix actuels récupérés.`);
+  if (n) { S.spot = spot; S.spotTs = new Date().toLocaleString('fr-FR'); save(); }
+  toast(n ? `${n} prix actuels récupérés` : 'Aucun prix récupéré (voir journal, onglet Données)'); render();
+}
+
+/* ---------- import / export ---------- */
+function importCSV(text) {
+  const recs = parseBitpandaCSV(text), meta = recs.meta || { dataLines: recs.length, skipped: 0, bad: [] };
+  /* Identité d'une ligne : ID + type + actif + quantités (deux lignes de même ID mais différentes ne sont PAS des doublons). */
+  const key = r => [r.id, r.type, r.asset, r.amt, r.fiat].join('|');
+  const haveKey = new Set(S.raw.map(key)), haveId = new Set(S.raw.map(r => r.id));
+  const overlap = recs.filter(r => haveId.has(r.id)).length;
+  /* Garde-fou : aucun ID en commun avec les données déjà présentes = très probablement un AUTRE compte Bitpanda. */
+  if (S.raw.length && recs.length && overlap === 0 &&
+    !confirm(`Aucune des ${recs.length} lignes de ce fichier n'existe dans vos données actuelles (${S.raw.length} lignes).\nIl provient probablement d'un autre compte Bitpanda : l'ajouter fusionnerait deux portefeuilles différents.\n\nContinuer quand même ?`)) {
+    toast('Import annulé.'); return;
+  }
+  const fresh = []; let dup = 0;
+  recs.forEach(r => { const k = key(r); if (haveKey.has(k)) dup++; else { S.raw.push(r); fresh.push(r); haveKey.add(k); } });
+  S.raw.sort((a, b) => a.ts < b.ts ? -1 : a.ts > b.ts ? 1 : 0);
+  /* Nouveaux tickers jamais résolus : leurs identifiants seront récupérés directement auprès des sites sources après l'affichage. */
+  const created = [], seenBp = new Set();
+  fresh.forEach(r => { const bp = String(r.asset || '').trim(); if (!bp || seenBp.has(bp) || S.assets[bp]) return; seenBp.add(bp); const type = assetTypeFromClass(bp, r.cls); if (type !== 'Wallet') created.push({ bp, name: bp, type }); });
+  save();
+  UI.lastImport = { lines: meta.dataLines, parsed: recs.length, skipped: meta.skipped, bad: meta.bad, dup, added: fresh.length, created: created.map(m => m.bp), total: S.raw.length, at: new Date().toLocaleString('fr-FR') };
+  TAB = 'data';
+  if (created.length) log('Nouveaux supports détectés : ' + created.map(m => m.bp + ' (' + m.type + ')').join(', '));
+  toast(`Import : ${fresh.length} ligne(s) ajoutée(s) sur ${meta.dataLines} du fichier` + (dup ? `, ${dup} déjà présente(s)` : '') + (meta.skipped ? `, ${meta.skipped} illisible(s)` : '') + (created.length ? `, ${created.length} nouveau(x) support(s)` : '') + '.');
+  render();
+  if (created.length) setTimeout(() => resolveSupports(created), 50);   // appels directs aux sites pour les nouveaux supports
+}
+/* Efface toutes les données de suivi (transactions, prix, manuel, dividendes, simulations) ;
+   conserve la table de correspondance, les clés API et les paramètres. */
+function wipeData() {
+  if (!confirm("Effacer TOUTES les données (transactions importées, saisies manuelles, corrections de type, prix, dividendes, simulations) ?\n\nConservés : supports récupérés, clés API, PFU et rendement cible.\n\nL'effacement est répercuté sur tous vos appareils (Firebase).\n\nPensez à exporter une sauvegarde JSON avant. Continuer ?")) return;
+  S.raw = []; S.over = {}; S.manual = []; S.prices = {}; S.divs = []; S.sims = []; S.spot = {}; S.spotTs = '';
+  UI.fAsset = ''; UI.fType = ''; UI.fText = ''; UI.lastImport = null; UI.fRaw = ''; UI.rf = {};
+  save(); TAB = 'data'; toast('Données effacées : importez un nouvel export Bitpanda.'); render();
+}
+function download(name, text, mime) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: mime })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+
+/* ---------- événements ---------- */
+function after() { }
+document.addEventListener('click', async e => {
+  const t = e.target.closest('[data-tab],[data-act],[data-sub],[data-kind]'); if (!t) return;
+  if (t.dataset.sub) { UI.fiscalSub = t.dataset.sub; render(); return; }
+  if (t.dataset.kind) { UI.fiscalKind = t.dataset.kind; render(); return; }
+  if (t.dataset.tab) { TAB = t.dataset.tab; render(); window.scrollTo(0, 0); return; }
+  const a = t.dataset.act, i = +t.dataset.i;
+  if (a === 'spot') await fetchSpot();
+  else if (a === 'fetchHist') await fetchMissingHistory();
+  else if (a === 'addSim') { S.sims.push({ asset: (R.pf.find(p => p.C > 1e-9) || {}).name, type: 'Achat', price: '', fiat: 50, date: new Date().toISOString().slice(0, 10) }); save(); render(); simFetchPrice(S.sims.length - 1); }
+  else if (a === 'delSim') { S.sims.splice(i, 1); UI.simSt = {}; save(); render(); }
+  else if (a === 'simPrice') await simFetchPrice(i);
+  else if (a === 'simRefresh') await simRefreshAll();
+  else if (a === 'addDiv') { const d = $('dvDate').value, n = $('dvName').value.trim(), m = parseFloat($('dvAmt').value); if (!d || !n || isNaN(m)) return toast('Date, action et montant requis'); S.divs.push({ date: d, name: n, amount: m }); save(); render(); }
+  else if (a === 'delDiv') { S.divs.splice(i, 1); save(); render(); }
+  else if (a === 'delManual') { S.manual = S.manual.filter(m => m.id !== t.dataset.id); save(); render(); }
+  else if (a === 'addManual') {
+    const ts = $('mTs').value, F = parseFloat($('mF').value), G = parseFloat($('mG').value);
+    if (!ts || isNaN(F) || isNaN(G)) return toast('Date, parts et prix total requis');
+    S.manual.push({ id: 'M' + Date.now(), asset: $('mAsset').value, ts: ts.length === 16 ? ts + ':00' : ts, type: $('mType').value, F, G }); save(); render(); toast('Transaction ajoutée');
+  }
+  else if (a === 'supAll') await resolveSupports();
+  else if (a === 'supStop') { UI.autoCancel = true; toast('Arrêt demandé : la récupération s\'arrête après le support en cours.'); }
+  else if (a === 'rfReset') { UI.rf = {}; UI.fRaw = ''; render(); }
+  else if (a === 'exportJson') await exportBackup();
+  else if (a === 'wipe') wipeData();
+  else if (a === 'reset') await wipeAll();
+  else if (a === 'syncNow') await syncNow(true);
+  else if (a === 'syncReload') await reloadFromCloud(false);
+  else if (a === 'signOut') await signOut();
+  else if (a === 'resetPw') await resetPassword();
+});
+document.addEventListener('change', async e => {
+  const el = e.target;
+  if (el.id === 'pfu') { S.pfu = parseFloat(el.value) || 0; save(); render(); }
+  else if (el.id === 'target') { S.target = parseFloat(el.value) || 0; save(); render(); }
+  else if (el.id === 'simPfu') { S.simPfu = parseFloat(el.value) || 0; save(); render(); }
+  else if (el.id === 'simTarget') { S.simTarget = parseFloat(el.value) || 0; save(); render(); }
+  else if (el.id === 'simFee') { S.simFee = (parseFloat(el.value) || 0) / 100; save(); render(); }
+  else if (el.id === 'y2086') { UI.y2086 = el.value; render(); }
+  else if (el.dataset.f86) f86Changed(el);
+  else if (el.id === 'showSold') { UI.showSold = el.checked; render(); }
+  else if (el.id === 'fAsset') { UI.fAsset = el.value; render(); }
+  else if (el.id === 'fType') { UI.fType = el.value; render(); }
+  else if (el.dataset.rf) { (UI.rf || (UI.rf = {}))[el.dataset.rf] = el.value; render(); }       // filtres de colonnes du tableau « Lignes importées »
+  else if (el.dataset.rawover) {                       // reclassement manuel d'une ligne Bitpanda (mémorisé dans S.over)
+    const id = el.dataset.rawover, x = rawTreatment(S).find(y => y.r.id === id);
+    const auto = x ? x.auto : '', v = el.value === 'Ignorer' ? '-' : el.value;
+    if (v === (auto || '-')) delete S.over[id]; else S.over[id] = v;
+    save(); render();
+  }
+  else if (el.id === 'fText') { UI.fText = el.value; render(); }
+  else if (el.dataset.over) { const tx = R.tx.find(t => t.id === el.dataset.over); if (tx && tx.src === 'manuel') { const m = S.manual.find(x => x.id === tx.id); if (m) m.type = el.value; } else if (tx) { if (el.value === tx.auto) delete S.over[tx.id]; else S.over[tx.id] = el.value; } save(); render(); }
+  else if (el.dataset.price) { const v = parseFloat(el.value); if (isNaN(v)) delete S.prices[el.dataset.price]; else S.prices[el.dataset.price] = v; save(); render(); }
+  else if (el.dataset.sim != null && el.dataset.sim !== '') simFieldChanged(el);
+  else if (el.dataset.rate) { S.stakeRates[el.dataset.rate] = (parseFloat(el.value) || 0) / 100; save(); render(); }
+  else if (el.dataset.key) { S.keys[el.dataset.key] = el.value.trim(); save(); toast('Clé enregistrée (synchronisée avec Firebase)'); }
+  else if (el.id === 'csvFile' && el.files[0]) { try { importCSV(await el.files[0].text()); } catch (err) { toast(err.message); } }
+  else if (el.id === 'jsonFile' && el.files[0]) {
+    try { await restoreBackup(await el.files[0].text()); } catch (err) { toast(err.message); }
+    el.value = '';                         // permet de recharger deux fois le même fichier
+  }
+});
+window.addEventListener('resize', () => { if (TAB === 'portfolio' || TAB === 'simstake') render(); });
+
+S = defaultState();      // vierge, en mémoire : les vraies données arrivent de Firebase après la connexion
+render();
+bootCloud();
+
+</script>
+</body>
+</html>
